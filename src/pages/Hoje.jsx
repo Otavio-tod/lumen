@@ -1,0 +1,238 @@
+import { useEffect, useMemo, useState } from 'react'
+import { Link, useNavigate } from 'react-router-dom'
+import { AnimatePresence, motion } from 'motion/react'
+import { CheckSquare, CalendarClock, NotebookPen, Flame, ChevronRight, Check } from 'lucide-react'
+import { useAuth } from '../context/AuthContext'
+import { useToast } from '../context/ToastContext'
+import {
+  ultimaNota,
+  listarTarefas,
+  atualizarTarefa,
+  listarEventos,
+  listarSessoes,
+  contarFlashcardsParaHoje,
+} from '../lib/dados'
+import { minutosPorDia, sequencia, formatarMinutos } from '../lib/estudo'
+import { tempoRelativo, textoPrazo, diasAte, hojeISO, somarDias, chaveDia, TIPOS_EVENTO } from '../lib/formato'
+import { Skeleton } from '../components/Skeleton'
+
+function saudacao() {
+  const hora = new Date().getHours()
+  if (hora < 12) return 'Bom dia'
+  if (hora < 18) return 'Boa tarde'
+  return 'Boa noite'
+}
+
+const lista = { mostrar: { transition: { staggerChildren: 0.06 } } }
+const entrada = {
+  escondido: { opacity: 0, y: 12 },
+  mostrar: { opacity: 1, y: 0, transition: { type: 'spring', stiffness: 320, damping: 28 } },
+}
+
+export default function Hoje() {
+  const { user } = useAuth()
+  const avisar = useToast()
+  const navegar = useNavigate()
+  const [ultima, setUltima] = useState(undefined) // undefined = carregando
+  const [tarefas, setTarefas] = useState(null)
+  const [eventos, setEventos] = useState(null)
+  const [estudo, setEstudo] = useState(null)
+  const [revisar, setRevisar] = useState(0)
+
+  useEffect(() => {
+    const hoje = hojeISO()
+    listarSessoes(new Date(somarDias(hoje, -60) + 'T00:00').toISOString())
+      .then((ss) => {
+        const porDia = minutosPorDia(ss)
+        setEstudo({ seq: sequencia(porDia), hoje: porDia[hoje] || 0 })
+      })
+      .catch(() => setEstudo({ seq: 0, hoje: 0 }))
+    contarFlashcardsParaHoje(hoje)
+      .then(setRevisar)
+      .catch(() => {})
+    ultimaNota()
+      .then(setUltima)
+      .catch(() => setUltima(null))
+    listarTarefas()
+      .then(setTarefas)
+      .catch(() => setTarefas([]))
+    listarEventos(new Date(hoje + 'T00:00').toISOString(), new Date(somarDias(hoje, 15) + 'T00:00').toISOString())
+      .then(setEventos)
+      .catch(() => setEventos([]))
+  }, [])
+
+  // Atrasadas + de hoje
+  const deHoje = useMemo(
+    () =>
+      tarefas
+        ?.filter((t) => t.status !== 'feito' && t.prazo && diasAte(t.prazo) <= 0)
+        .sort((a, b) => a.prazo.localeCompare(b.prazo)),
+    [tarefas],
+  )
+
+  // Eventos e prazos dos próximos 14 dias
+  const proximos = useMemo(() => {
+    if (!tarefas || !eventos) return null
+    const ev = eventos.map((e) => ({
+      id: e.id,
+      titulo: e.titulo,
+      dia: chaveDia(e.inicio),
+      emoji: TIPOS_EVENTO[e.tipo].emoji,
+      ir: '/calendario',
+    }))
+    const ta = tarefas
+      .filter((t) => t.status !== 'feito' && t.prazo && diasAte(t.prazo) > 0 && diasAte(t.prazo) <= 14)
+      .map((t) => ({ id: t.id, titulo: t.titulo, dia: t.prazo, emoji: '☐', ir: '/tarefas' }))
+    return [...ev, ...ta].sort((a, b) => a.dia.localeCompare(b.dia)).slice(0, 5)
+  }, [tarefas, eventos])
+
+  async function concluir(t) {
+    setTarefas((l) => l.map((x) => (x.id === t.id ? { ...x, status: 'feito' } : x)))
+    try {
+      await atualizarTarefa(t.id, { status: 'feito', ordem: Date.now() / 1000 })
+      avisar('Tarefa concluída! 🎉', 'sucesso')
+    } catch {
+      setTarefas((l) => l.map((x) => (x.id === t.id ? t : x)))
+      avisar('Não consegui salvar', 'erro')
+    }
+  }
+
+  const textoData = new Date().toLocaleDateString('pt-BR', { weekday: 'long', day: 'numeric', month: 'long' })
+  const nome = user?.user_metadata?.nome
+
+  return (
+    <div>
+      <p className="text-sm font-medium text-muted first-letter:uppercase">{textoData}</p>
+      <h1 className="mt-1 text-3xl font-semibold tracking-tight">
+        {saudacao()}
+        {nome ? `, ${nome}` : ''}
+      </h1>
+
+      <motion.div variants={lista} initial="escondido" animate="mostrar" className="mt-8 grid gap-4 sm:grid-cols-2">
+        <Cartao titulo="Tarefas de hoje" Icone={CheckSquare} cor="text-primary bg-primary/12" link="/tarefas">
+          {deHoje === undefined ? (
+            <Carregando />
+          ) : deHoje.length === 0 ? (
+            <p className="text-sm text-muted">Nada pra hoje 🎉</p>
+          ) : (
+            <ul className="space-y-1">
+              <AnimatePresence initial={false}>
+                {deHoje.slice(0, 5).map((t) => (
+                  <motion.li key={t.id} exit={{ opacity: 0, x: 20 }} className="flex items-center gap-2.5">
+                    <motion.button
+                      whileTap={{ scale: 0.8 }}
+                      onClick={() => concluir(t)}
+                      className="group flex h-5 w-5 shrink-0 items-center justify-center rounded-full border-2 border-muted/50 hover:border-success"
+                      aria-label={'Concluir ' + t.titulo}
+                    >
+                      <Check size={12} className="text-success opacity-0 group-hover:opacity-100" />
+                    </motion.button>
+                    <span className="min-w-0 flex-1 truncate text-sm">{t.titulo}</span>
+                    <span className={`shrink-0 text-xs ${diasAte(t.prazo) < 0 ? 'text-danger' : 'text-warning'}`}>
+                      {textoPrazo(t.prazo)}
+                    </span>
+                  </motion.li>
+                ))}
+              </AnimatePresence>
+            </ul>
+          )}
+        </Cartao>
+
+        <Cartao titulo="Próximos prazos" Icone={CalendarClock} cor="text-warning bg-warning/12" link="/calendario">
+          {proximos === null ? (
+            <Carregando />
+          ) : proximos.length === 0 ? (
+            <p className="text-sm text-muted">Nada nas próximas 2 semanas</p>
+          ) : (
+            <ul className="space-y-1.5">
+              {proximos.map((p) => (
+                <li key={p.id}>
+                  <button onClick={() => navegar(p.ir)} className="flex w-full items-center gap-2 text-left text-sm">
+                    <span>{p.emoji}</span>
+                    <span className="min-w-0 flex-1 truncate">{p.titulo}</span>
+                    <span className="shrink-0 text-xs text-muted">{textoPrazo(p.dia)}</span>
+                  </button>
+                </li>
+              ))}
+            </ul>
+          )}
+        </Cartao>
+
+        <Cartao
+          titulo="Última nota"
+          Icone={NotebookPen}
+          cor="text-accent bg-accent/15"
+          link={ultima ? `/notas/${ultima.id}` : '/notas'}
+        >
+          {ultima === undefined ? (
+            <Carregando />
+          ) : ultima ? (
+            <button onClick={() => navegar(`/notas/${ultima.id}`)} className="w-full text-left">
+              <p className="truncate font-medium">{ultima.titulo || 'Sem título'}</p>
+              <p className="text-xs text-muted">editada {tempoRelativo(ultima.atualizado_em)}</p>
+            </button>
+          ) : (
+            <Link to="/notas" className="text-sm text-primary">
+              Criar minha primeira nota →
+            </Link>
+          )}
+        </Cartao>
+
+        <Cartao titulo="Sequência de estudo" Icone={Flame} cor="text-danger bg-danger/12" link="/foco">
+          {estudo === null ? (
+            <Carregando />
+          ) : (
+            <div>
+              <p className="text-2xl font-semibold">
+                {estudo.seq} {estudo.seq === 1 ? 'dia' : 'dias'} 🔥
+              </p>
+              <p className="text-sm text-muted">
+                {estudo.hoje ? `Hoje: ${formatarMinutos(estudo.hoje)} de foco` : 'Ainda sem foco hoje'}
+              </p>
+              {revisar > 0 && (
+                <Link
+                  to="/flashcards"
+                  className="mt-3 inline-block rounded-lg bg-accent/15 px-2.5 py-1 text-xs font-medium text-accent"
+                >
+                  🧠 {revisar} {revisar === 1 ? 'flashcard' : 'flashcards'} pra revisar
+                </Link>
+              )}
+            </div>
+          )}
+        </Cartao>
+      </motion.div>
+    </div>
+  )
+}
+
+function Cartao({ titulo, Icone, cor, link, children }) {
+  return (
+    <motion.div variants={entrada} className="sombra rounded-2xl border border-line bg-card p-5">
+      <div className="mb-4 flex items-center gap-3">
+        <div className={`flex h-9 w-9 items-center justify-center rounded-xl ${cor}`}>
+          <Icone size={18} />
+        </div>
+        <h2 className="flex-1 font-medium">{titulo}</h2>
+        {link && (
+          <Link
+            to={link}
+            className="rounded-lg p-1 text-muted hover:bg-line/60 hover:text-fg"
+            aria-label={'Abrir ' + titulo}
+          >
+            <ChevronRight size={18} />
+          </Link>
+        )}
+      </div>
+      {children}
+    </motion.div>
+  )
+}
+
+function Carregando() {
+  return (
+    <div className="space-y-2">
+      <Skeleton className="h-4 w-3/4" />
+      <Skeleton className="h-4 w-1/2" />
+    </div>
+  )
+}

@@ -1,0 +1,247 @@
+import { useEffect, useMemo, useState } from 'react'
+import { motion } from 'motion/react'
+import { Play, Pause, Square, Flame, Clock, CalendarDays } from 'lucide-react'
+import { usePomodoro, formatarRelogio } from '../context/PomodoroContext'
+import { listarSessoes, listarMaterias } from '../lib/dados'
+import { minutosPorDia, sequencia, formatarMinutos } from '../lib/estudo'
+import { hojeISO, somarDias, chaveDia } from '../lib/formato'
+import { Skeleton } from '../components/Skeleton'
+
+const SEMANAS = 18
+const R = 110
+const VOLTA = 2 * Math.PI * R
+
+export default function Foco() {
+  const pomo = usePomodoro()
+  const [materias, setMaterias] = useState([])
+  const [sessoes, setSessoes] = useState(null)
+
+  useEffect(() => {
+    listarMaterias()
+      .then(setMaterias)
+      .catch(() => {})
+    const carregar = () => {
+      const desde = new Date(somarDias(hojeISO(), -SEMANAS * 7) + 'T00:00').toISOString()
+      listarSessoes(desde)
+        .then(setSessoes)
+        .catch(() => setSessoes([]))
+    }
+    carregar()
+    window.addEventListener('lumen:sessao', carregar) // recarrega quando um Pomodoro termina
+    return () => window.removeEventListener('lumen:sessao', carregar)
+  }, [])
+
+  const progresso = 1 - pomo.restanteMs / pomo.totalMs
+  const ativo = pomo.rodando || pomo.restanteMs < pomo.totalMs
+  const corFase = pomo.fase === 'foco' ? 'var(--primary)' : 'var(--success)'
+
+  return (
+    <div>
+      <h1 className="text-3xl font-semibold tracking-tight">Foco</h1>
+
+      <div className="sombra mt-6 flex flex-col items-center rounded-3xl border border-line bg-card px-4 py-8">
+        <div className="relative">
+          <svg width="260" height="260" viewBox="0 0 260 260" className="-rotate-90">
+            <circle cx="130" cy="130" r={R} fill="none" stroke="var(--line)" strokeWidth="10" />
+            <circle
+              cx="130"
+              cy="130"
+              r={R}
+              fill="none"
+              stroke={corFase}
+              strokeWidth="10"
+              strokeLinecap="round"
+              strokeDasharray={VOLTA}
+              strokeDashoffset={VOLTA * (1 - progresso)}
+              style={{ transition: 'stroke-dashoffset 0.5s linear, stroke 0.3s' }}
+            />
+          </svg>
+          <div className="absolute inset-0 flex flex-col items-center justify-center">
+            <span className="text-sm font-medium" style={{ color: corFase }}>
+              {pomo.fase === 'foco' ? 'Foco' : 'Pausa'}
+            </span>
+            <span className="text-6xl font-semibold tabular-nums tracking-tight">
+              {formatarRelogio(pomo.restanteMs)}
+            </span>
+            <span className="mt-1 text-xs text-muted">
+              {pomo.ciclos} {pomo.ciclos === 1 ? 'ciclo concluído' : 'ciclos concluídos'}
+            </span>
+          </div>
+        </div>
+
+        <div className="mt-6 flex items-center gap-3">
+          <motion.button
+            whileTap={{ scale: 0.92 }}
+            onClick={pomo.rodando ? pomo.pausar : pomo.iniciar}
+            className="flex items-center gap-2 rounded-2xl px-6 py-3 font-medium text-white"
+            style={{ backgroundColor: corFase }}
+          >
+            {pomo.rodando ? <Pause size={18} /> : <Play size={18} />}
+            {pomo.rodando ? 'Pausar' : ativo ? 'Continuar' : 'Começar'}
+          </motion.button>
+          {ativo && (
+            <motion.button
+              initial={{ opacity: 0, scale: 0.8 }}
+              animate={{ opacity: 1, scale: 1 }}
+              whileTap={{ scale: 0.92 }}
+              onClick={pomo.encerrar}
+              className="flex items-center gap-2 rounded-2xl bg-line/70 px-4 py-3 text-sm font-medium"
+              title={pomo.fase === 'foco' ? 'Para e salva os minutos já estudados' : 'Pula a pausa'}
+            >
+              <Square size={15} /> {pomo.fase === 'foco' ? 'Encerrar' : 'Pular pausa'}
+            </motion.button>
+          )}
+        </div>
+
+        <div className="mt-6 grid w-full max-w-md gap-3 sm:grid-cols-2">
+          <select
+            value={pomo.materia_id || ''}
+            onChange={(e) => pomo.escolherMateria(e.target.value || null)}
+            className="rounded-xl border border-line bg-bg px-3 py-2 text-sm"
+            aria-label="Matéria estudada"
+          >
+            <option value="">Estudando: sem matéria</option>
+            {materias.map((m) => (
+              <option key={m.id} value={m.id}>
+                Estudando: {m.emoji} {m.nome}
+              </option>
+            ))}
+          </select>
+          <select
+            value={`${pomo.focoMin}/${pomo.pausaMin}`}
+            onChange={(e) => pomo.configurar(...e.target.value.split('/').map(Number))}
+            disabled={pomo.rodando}
+            className="rounded-xl border border-line bg-bg px-3 py-2 text-sm disabled:opacity-50"
+            aria-label="Duração"
+          >
+            <option value="25/5">25 min foco · 5 pausa</option>
+            <option value="50/10">50 min foco · 10 pausa</option>
+            <option value="15/3">15 min foco · 3 pausa</option>
+            <option value="45/15">45 min foco · 15 pausa</option>
+          </select>
+        </div>
+      </div>
+
+      <Estatisticas sessoes={sessoes} materias={materias} />
+    </div>
+  )
+}
+
+function Estatisticas({ sessoes, materias }) {
+  const hoje = hojeISO()
+  const dados = useMemo(() => {
+    if (!sessoes) return null
+    const porDia = minutosPorDia(sessoes)
+    const inicioSemana = somarDias(hoje, -new Date(hoje + 'T12:00').getDay())
+    const daSemana = sessoes.filter((s) => chaveDia(s.inicio) >= inicioSemana)
+    const porMateria = {}
+    for (const s of daSemana) porMateria[s.materia_id || ''] = (porMateria[s.materia_id || ''] || 0) + s.duracao_min
+    const barras = Object.entries(porMateria)
+      .map(([id, min]) => ({ id, min, materia: materias.find((m) => m.id === id) }))
+      .sort((a, b) => b.min - a.min)
+    return {
+      porDia,
+      hoje: porDia[hoje] || 0,
+      semana: daSemana.reduce((t, s) => t + s.duracao_min, 0),
+      seq: sequencia(porDia),
+      barras,
+      maior: Math.max(1, ...barras.map((b) => b.min)),
+    }
+  }, [sessoes, materias, hoje])
+
+  if (!dados) return <Skeleton className="mt-6 h-48" />
+
+  // Mapa de dias (estilo GitHub): colunas = semanas, linhas = dias da semana
+  const inicioMapa = somarDias(hoje, -new Date(hoje + 'T12:00').getDay() - (SEMANAS - 1) * 7)
+  const semanas = Array.from({ length: SEMANAS }, (_, s) =>
+    Array.from({ length: 7 }, (_, d) => somarDias(inicioMapa, s * 7 + d)),
+  )
+  const nivel = (min) =>
+    !min
+      ? 'bg-line/70'
+      : min < 25
+        ? 'bg-primary/25'
+        : min < 60
+          ? 'bg-primary/50'
+          : min < 120
+            ? 'bg-primary/75'
+            : 'bg-primary'
+
+  return (
+    <div className="mt-6 space-y-4">
+      <div className="grid grid-cols-3 gap-3">
+        <Numero Icone={Clock} rotulo="Hoje" valor={formatarMinutos(dados.hoje)} />
+        <Numero Icone={CalendarDays} rotulo="Esta semana" valor={formatarMinutos(dados.semana)} />
+        <Numero
+          Icone={Flame}
+          rotulo="Sequência"
+          valor={`${dados.seq} ${dados.seq === 1 ? 'dia' : 'dias'}`}
+          destaque={dados.seq > 0}
+        />
+      </div>
+
+      <div className="sombra rounded-2xl border border-line bg-card p-5">
+        <h2 className="font-medium">Horas por matéria (esta semana)</h2>
+        {dados.barras.length === 0 ? (
+          <p className="mt-3 text-sm text-muted">Termine um Pomodoro pra ver aqui.</p>
+        ) : (
+          <div className="mt-4 space-y-3">
+            {dados.barras.map((b, i) => (
+              <div key={b.id}>
+                <div className="mb-1 flex justify-between text-sm">
+                  <span>{b.materia ? `${b.materia.emoji} ${b.materia.nome}` : 'Sem matéria'}</span>
+                  <span className="text-muted">{formatarMinutos(b.min)}</span>
+                </div>
+                <div className="h-2.5 overflow-hidden rounded-full bg-line/70">
+                  <motion.div
+                    initial={{ scaleX: 0 }}
+                    animate={{ scaleX: b.min / dados.maior }}
+                    transition={{ type: 'spring', stiffness: 120, damping: 20, delay: i * 0.05 }}
+                    className="h-full origin-left rounded-full"
+                    style={{ backgroundColor: b.materia?.cor || 'var(--muted)' }}
+                  />
+                </div>
+              </div>
+            ))}
+          </div>
+        )}
+      </div>
+
+      <div className="sombra rounded-2xl border border-line bg-card p-5">
+        <h2 className="font-medium">Dias estudados</h2>
+        <div className="mt-4 overflow-x-auto">
+          <div className="flex w-max gap-1">
+            {semanas.map((semana, i) => (
+              <div key={i} className="flex flex-col gap-1">
+                {semana.map((dia) => (
+                  <div
+                    key={dia}
+                    className={`h-3.5 w-3.5 rounded-[4px] ${dia > hoje ? 'opacity-0' : nivel(dados.porDia[dia])}`}
+                    title={`${new Date(dia + 'T12:00').toLocaleDateString('pt-BR', { day: 'numeric', month: 'short' })}: ${formatarMinutos(dados.porDia[dia] || 0)}`}
+                  />
+                ))}
+              </div>
+            ))}
+          </div>
+        </div>
+        <div className="mt-3 flex items-center justify-end gap-1 text-[11px] text-muted">
+          Menos{' '}
+          {['bg-line/70', 'bg-primary/25', 'bg-primary/50', 'bg-primary/75', 'bg-primary'].map((c) => (
+            <span key={c} className={`h-3 w-3 rounded-[3px] ${c}`} />
+          ))}{' '}
+          Mais
+        </div>
+      </div>
+    </div>
+  )
+}
+
+function Numero({ Icone, rotulo, valor, destaque }) {
+  return (
+    <div className="sombra rounded-2xl border border-line bg-card p-4">
+      <Icone size={17} className={destaque ? 'text-danger' : 'text-muted'} />
+      <p className="mt-2 text-lg font-semibold sm:text-xl">{valor}</p>
+      <p className="text-xs text-muted">{rotulo}</p>
+    </div>
+  )
+}

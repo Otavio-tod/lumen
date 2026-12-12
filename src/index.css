@@ -1,0 +1,65 @@
+@import "tailwindcss";
+
+/* Liga as variáveis de cor ao Tailwind: vira bg-bg, text-fg, bg-primary/10 etc. */
+@theme inline {
+  --color-bg: var(--bg);
+  --color-card: var(--card);
+  --color-fg: var(--fg);
+  --color-muted: var(--muted);
+  --color-line: var(--line);
+  --color-primary: var(--primary);
+  --color-accent: var(--accent);
+  --color-success: var(--success);
+  --color-warning: var(--warning);
+  --color-danger: var(--danger);
+  --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+}
+
+/* Modo claro */
+:root {
+  --bg: #F5F5F7;
+  --card: #FFFFFF;
+  --fg: #1D1D1F;
+  --muted: #6E6E73;
+  --line: #E5E5EA;
+  --primary: #5B7FFF;
+  --accent: #A78BFA;
+  --success: #34C759;
+  --warning: #FF9F0A;
+  --danger: #FF453A;
+  --glass: rgba(255, 255, 255, 0.72);
+  --sombra: 0 1px 2px rgba(0, 0, 0, 0.04), 0 8px 24px rgba(0, 0, 0, 0.06);
+  color-scheme: light;
+}
+
+/* Modo escuro */
+:root[data-theme="dark"] {
+  --bg: #1C1C1E;
+  --card: #2C2C2E;
+  --fg: #F5F5F7;
+  --muted: #98989D;
+  --line: #3A3A3C;
+  --glass: rgba(44, 44, 46, 0.72);
+  --sombra: 0 1px 2px rgba(0, 0, 0, 0.3), 0 8px 24px rgba(0, 0, 0, 0.35);
+  color-scheme: dark;
+}
+
+html, body {
+  background: var(--bg);
+  color: var(--fg);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* Vidro fosco: só na barra lateral, barra de baixo e modais */
+.vidro {
+  background: var(--glass);
+  backdrop-filter: saturate(180%) blur(20px);
+  -webkit-backdrop-filter: saturate(180%) blur(20px);
+}
+
+.sombra { box-shadow: var(--sombra); }
+
+/* Espaço do "queixo" do iPhone */
+.pb-seguro { padding-bottom: max(0.5rem, env(safe-area-inset-bottom)); }

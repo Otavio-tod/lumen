@@ -1,0 +1,347 @@
+import { useEffect, useMemo, useRef, useState } from 'react'
+import { motion } from 'motion/react'
+import {
+  DndContext,
+  DragOverlay,
+  KeyboardSensor,
+  MouseSensor,
+  TouchSensor,
+  closestCorners,
+  useDroppable,
+  useSensor,
+  useSensors,
+} from '@dnd-kit/core'
+import {
+  SortableContext,
+  arrayMove,
+  sortableKeyboardCoordinates,
+  useSortable,
+  verticalListSortingStrategy,
+} from '@dnd-kit/sortable'
+import { CSS } from '@dnd-kit/utilities'
+import { Plus, Flag, CalendarDays } from 'lucide-react'
+import { listarTarefas, criarTarefa, atualizarTarefa, excluirTarefa, listarMaterias } from '../lib/dados'
+import { PRIORIDADES, diasAte, textoPrazo } from '../lib/formato'
+import { useToast } from '../context/ToastContext'
+import { ModalTarefa } from '../components/ModalTarefa'
+import { Confirmar } from '../components/Modal'
+import { Skeleton } from '../components/Skeleton'
+
+const COLUNAS = [
+  { id: 'a_fazer', nome: 'A fazer', cor: 'bg-muted' },
+  { id: 'fazendo', nome: 'Fazendo', cor: 'bg-primary' },
+  { id: 'feito', nome: 'Feito', cor: 'bg-success' },
+]
+const ehColuna = (id) => COLUNAS.some((c) => c.id === id)
+const porOrdem = (a, b) => a.ordem - b.ordem
+
+export default function Tarefas() {
+  const avisar = useToast()
+  const [tarefas, setTarefas] = useState(null)
+  const [materias, setMaterias] = useState([])
+  const [editando, setEditando] = useState(null) // null | {status} (nova) | tarefa
+  const [arrastando, setArrastando] = useState(null)
+  const [limparAberto, setLimparAberto] = useState(false)
+  const antesDoArraste = useRef(null)
+
+  useEffect(() => {
+    Promise.all([listarTarefas(), listarMaterias()])
+      .then(([t, m]) => {
+        setTarefas(t)
+        setMaterias(m)
+      })
+      .catch(() => {
+        setTarefas([])
+        avisar('Não consegui carregar as tarefas', 'erro')
+      })
+  }, [avisar])
+
+  const materiaPorId = useMemo(() => Object.fromEntries(materias.map((m) => [m.id, m])), [materias])
+  const colunaDe = (id) => (ehColuna(id) ? id : tarefas.find((t) => t.id === id)?.status)
+  const ultimaOrdem = (status) => Math.max(0, ...tarefas.filter((t) => t.status === status).map((t) => t.ordem))
+
+  // Salva no banco; se falhar, volta a tela como estava
+  async function salvar(id, mudancas, comoEstava) {
+    try {
+      await atualizarTarefa(id, mudancas)
+    } catch {
+      setTarefas(comoEstava)
+      avisar('Não consegui salvar a tarefa', 'erro')
+    }
+  }
+
+  // ---------- Arrastar e soltar ----------
+  // Mouse: só começa a arrastar depois de mover 6px (assim o clique ainda abre a tarefa)
+  // Celular: segura 0,18s pra arrastar (senão atrapalharia a rolagem)
+  const sensores = useSensors(
+    useSensor(MouseSensor, { activationConstraint: { distance: 6 } }),
+    useSensor(TouchSensor, { activationConstraint: { delay: 180, tolerance: 6 } }),
+    useSensor(KeyboardSensor, { coordinateGetter: sortableKeyboardCoordinates }),
+  )
+
+  function aoComecar({ active }) {
+    antesDoArraste.current = tarefas
+    setArrastando(active.id)
+  }
+
+  // Passou por cima de outra coluna: move a tarefa pra lá (só na tela, por enquanto)
+  function aoPassar({ active, over }) {
+    if (!over) return
+    const de = colunaDe(active.id)
+    const para = colunaDe(over.id)
+    if (!para || de === para) return
+    const alvo = tarefas.find((t) => t.id === over.id)
+    setTarefas((l) =>
+      l.map((t) => (t.id === active.id ? { ...t, status: para, ordem: alvo ? alvo.ordem - 0.001 : 1e9 } : t)),
+    )
+  }
+
+  // Soltou: calcula a posição final e salva
+  function aoSoltar({ active, over }) {
+    setArrastando(null)
+    const comoEstava = antesDoArraste.current
+    if (!over) return setTarefas(comoEstava)
+    const coluna = colunaDe(over.id)
+    const lista = tarefas.filter((t) => t.status === coluna).sort(porOrdem)
+    const de = lista.findIndex((t) => t.id === active.id)
+    const para = ehColuna(over.id) ? lista.length - 1 : lista.findIndex((t) => t.id === over.id)
+    const nova = arrayMove(lista, de, para)
+    const i = nova.findIndex((t) => t.id === active.id)
+    const antes = nova[i - 1]?.ordem
+    const depois = nova[i + 1]?.ordem
+    // A nova "ordem" fica no meio das vizinhas (assim só 1 tarefa é salva, não a lista toda)
+    const ordem =
+      antes === undefined && depois === undefined
+        ? 1
+        : antes === undefined
+          ? depois - 1
+          : depois === undefined
+            ? antes + 1
+            : (antes + depois) / 2
+    setTarefas((l) => l.map((t) => (t.id === active.id ? { ...t, status: coluna, ordem } : t)))
+    const original = comoEstava.find((t) => t.id === active.id)
+    if (original.status !== coluna || original.ordem !== ordem) {
+      salvar(active.id, { status: coluna, ordem }, comoEstava)
+      if (coluna === 'feito' && original.status !== 'feito') avisar('Tarefa concluída! 🎉', 'sucesso')
+    }
+  }
+
+  // ---------- Criar / editar / excluir ----------
+  async function criarRapido(status, titulo) {
+    try {
+      const nova = await criarTarefa({ titulo, status, ordem: ultimaOrdem(status) + 1 })
+      setTarefas((l) => [...l, nova])
+    } catch {
+      avisar('Não consegui criar a tarefa', 'erro')
+    }
+  }
+
+  async function salvarModal(dados) {
+    const alvo = editando
+    setEditando(null)
+    if (alvo.id) {
+      const comoEstava = tarefas
+      const mudancas = alvo.status !== dados.status ? { ...dados, ordem: ultimaOrdem(dados.status) + 1 } : dados
+      setTarefas((l) => l.map((t) => (t.id === alvo.id ? { ...t, ...mudancas } : t)))
+      salvar(alvo.id, mudancas, comoEstava)
+    } else {
+      try {
+        const nova = await criarTarefa({ ...dados, ordem: ultimaOrdem(dados.status) + 1 })
+        setTarefas((l) => [...l, nova])
+      } catch {
+        avisar('Não consegui criar a tarefa', 'erro')
+      }
+    }
+  }
+
+  async function excluir(t) {
+    setEditando(null)
+    const comoEstava = tarefas
+    setTarefas((l) => l.filter((x) => x.id !== t.id))
+    try {
+      await excluirTarefa(t.id)
+    } catch {
+      setTarefas(comoEstava)
+      avisar('Não consegui excluir', 'erro')
+    }
+  }
+
+  async function limparFeitas() {
+    setLimparAberto(false)
+    const feitas = tarefas.filter((t) => t.status === 'feito')
+    setTarefas((l) => l.filter((t) => t.status !== 'feito'))
+    const resultados = await Promise.allSettled(feitas.map((t) => excluirTarefa(t.id)))
+    if (resultados.some((r) => r.status === 'rejected'))
+      avisar('Algumas não foram apagadas. Recarregue a página.', 'erro')
+  }
+
+  const tarefaArrastada = tarefas?.find((t) => t.id === arrastando)
+
+  return (
+    <div>
+      <div className="flex items-center justify-between gap-3">
+        <h1 className="text-3xl font-semibold tracking-tight">Tarefas</h1>
+        <motion.button
+          whileTap={{ scale: 0.96 }}
+          onClick={() => setEditando({ status: 'a_fazer' })}
+          className="flex items-center gap-1.5 rounded-xl bg-primary px-3.5 py-2 text-sm font-medium text-white"
+        >
+          <Plus size={17} /> Nova tarefa
+        </motion.button>
+      </div>
+
+      {tarefas === null ? (
+        <div className="mt-6 grid gap-4 md:grid-cols-3">
+          {[1, 2, 3].map((i) => (
+            <Skeleton key={i} className="h-64" />
+          ))}
+        </div>
+      ) : (
+        <DndContext
+          sensors={sensores}
+          collisionDetection={closestCorners}
+          onDragStart={aoComecar}
+          onDragOver={aoPassar}
+          onDragEnd={aoSoltar}
+          onDragCancel={() => {
+            setArrastando(null)
+            setTarefas(antesDoArraste.current)
+          }}
+        >
+          {/* No celular as colunas rolam pro lado; no computador ficam lado a lado */}
+          <div className="-mx-4 mt-6 flex snap-x snap-mandatory gap-4 overflow-x-auto px-4 pb-2 md:mx-0 md:grid md:grid-cols-3 md:overflow-visible md:px-0">
+            {COLUNAS.map((col) => (
+              <Coluna
+                key={col.id}
+                coluna={col}
+                tarefas={tarefas.filter((t) => t.status === col.id).sort(porOrdem)}
+                materiaPorId={materiaPorId}
+                onAbrir={setEditando}
+                onCriar={(titulo) => criarRapido(col.id, titulo)}
+                onLimpar={() => setLimparAberto(true)}
+              />
+            ))}
+          </div>
+          <DragOverlay dropAnimation={{ duration: 180, easing: 'cubic-bezier(0.2, 0, 0, 1)' }}>
+            {tarefaArrastada && (
+              <Cartao t={tarefaArrastada} materia={materiaPorId[tarefaArrastada.materia_id]} flutuando />
+            )}
+          </DragOverlay>
+        </DndContext>
+      )}
+
+      <ModalTarefa
+        tarefa={editando}
+        materias={materias}
+        onSalvar={salvarModal}
+        onExcluir={excluir}
+        onFechar={() => setEditando(null)}
+      />
+      <Confirmar
+        aberto={limparAberto}
+        titulo="Apagar as tarefas feitas?"
+        texto="Todas as tarefas da coluna Feito vão ser excluídas."
+        botao="Apagar"
+        perigo
+        onConfirmar={limparFeitas}
+        onFechar={() => setLimparAberto(false)}
+      />
+    </div>
+  )
+}
+
+function Coluna({ coluna, tarefas, materiaPorId, onAbrir, onCriar, onLimpar }) {
+  const { setNodeRef, isOver } = useDroppable({ id: coluna.id })
+  const [texto, setTexto] = useState('')
+
+  return (
+    <section
+      ref={setNodeRef}
+      className={`flex w-[82vw] max-w-sm shrink-0 snap-center flex-col rounded-2xl p-2 transition-colors md:w-auto md:max-w-none ${isOver ? 'bg-primary/8' : 'bg-line/35'}`}
+    >
+      <header className="flex items-center gap-2 px-2 py-1.5">
+        <span className={`h-2.5 w-2.5 rounded-full ${coluna.cor}`} />
+        <h2 className="text-sm font-semibold">{coluna.nome}</h2>
+        <span className="text-xs text-muted">{tarefas.length}</span>
+        {coluna.id === 'feito' && tarefas.length > 0 && (
+          <button onClick={onLimpar} className="ml-auto text-xs font-medium text-muted hover:text-danger">
+            Limpar
+          </button>
+        )}
+      </header>
+
+      <SortableContext items={tarefas.map((t) => t.id)} strategy={verticalListSortingStrategy}>
+        <div className="flex min-h-16 flex-1 flex-col gap-2 p-1">
+          {tarefas.map((t) => (
+            <CartaoArrastavel key={t.id} t={t} materia={materiaPorId[t.materia_id]} onAbrir={onAbrir} />
+          ))}
+        </div>
+      </SortableContext>
+
+      <form
+        onSubmit={(e) => {
+          e.preventDefault()
+          if (texto.trim()) onCriar(texto.trim())
+          setTexto('')
+        }}
+        className="p-1"
+      >
+        <input
+          value={texto}
+          onChange={(e) => setTexto(e.target.value)}
+          placeholder="+ Adicionar tarefa"
+          className="w-full rounded-xl bg-transparent px-2.5 py-2 text-sm outline-none placeholder:text-muted focus:bg-card focus:ring-2 focus:ring-primary/30"
+        />
+      </form>
+    </section>
+  )
+}
+
+function CartaoArrastavel({ t, materia, onAbrir }) {
+  const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({ id: t.id })
+  return (
+    <div
+      ref={setNodeRef}
+      style={{ transform: CSS.Transform.toString(transform), transition }}
+      {...attributes}
+      {...listeners}
+      onClick={() => onAbrir(t)}
+      className={`touch-manipulation ${isDragging ? 'opacity-40' : ''}`}
+    >
+      <Cartao t={t} materia={materia} />
+    </div>
+  )
+}
+
+function Cartao({ t, materia, flutuando }) {
+  const feito = t.status === 'feito'
+  const dias = t.prazo ? diasAte(t.prazo) : null
+  const corPrazo = feito ? 'text-muted' : dias < 0 ? 'text-danger' : dias === 0 ? 'text-warning' : 'text-muted'
+  const prio = PRIORIDADES[t.prioridade]
+
+  return (
+    <div
+      className={`cursor-grab rounded-xl border border-line bg-card p-3 ${flutuando ? 'sombra rotate-1 scale-[1.03] cursor-grabbing' : 'hover:border-muted/40'}`}
+    >
+      <p className={`text-sm font-medium ${feito ? 'text-muted line-through' : ''}`}>{t.titulo}</p>
+      <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs">
+        {t.prioridade !== 'media' && (
+          <span className={`flex items-center gap-1 ${prio.cor}`}>
+            <Flag size={12} fill="currentColor" /> {prio.nome}
+          </span>
+        )}
+        {t.prazo && (
+          <span className={`flex items-center gap-1 ${corPrazo}`}>
+            <CalendarDays size={12} /> {textoPrazo(t.prazo)}
+          </span>
+        )}
+        {materia && (
+          <span className="flex min-w-0 items-center gap-1 text-muted">
+            <span className="h-2 w-2 shrink-0 rounded-full" style={{ backgroundColor: materia.cor }} />
+            <span className="truncate">{materia.nome}</span>
+          </span>
+        )}
+      </div>
+    </div>
+  )
+}

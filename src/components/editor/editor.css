@@ -1,0 +1,97 @@
+/* Aparência do texto dentro do editor */
+.editor-lumen .tiptap {
+  outline: none;
+  min-height: 45vh;
+  font-size: 16px;
+  line-height: 1.7;
+  padding-bottom: 6rem;
+}
+.editor-lumen .tiptap > * + * { margin-top: 0.6em; }
+
+.editor-lumen h1 { font-size: 1.75rem; font-weight: 650; line-height: 1.25; margin-top: 1.2em; letter-spacing: -0.01em; }
+.editor-lumen h2 { font-size: 1.35rem; font-weight: 620; line-height: 1.3; margin-top: 1.1em; }
+.editor-lumen h3 { font-size: 1.1rem; font-weight: 600; margin-top: 1em; }
+
+.editor-lumen ul { list-style: disc; padding-left: 1.4rem; }
+.editor-lumen ol { list-style: decimal; padding-left: 1.5rem; }
+.editor-lumen li > p { margin: 0; }
+.editor-lumen li + li { margin-top: 0.2em; }
+
+/* Checklist */
+.editor-lumen ul[data-type="taskList"] { list-style: none; padding-left: 0.1rem; }
+.editor-lumen ul[data-type="taskList"] li { display: flex; gap: 0.55rem; align-items: flex-start; }
+.editor-lumen ul[data-type="taskList"] li > label { margin-top: 0.32rem; user-select: none; }
+.editor-lumen ul[data-type="taskList"] li > div { flex: 1; }
+.editor-lumen ul[data-type="taskList"] input[type="checkbox"] {
+  width: 1.05rem; height: 1.05rem; accent-color: var(--primary); cursor: pointer;
+}
+.editor-lumen ul[data-type="taskList"] li[data-checked="true"] > div {
+  color: var(--muted); text-decoration: line-through;
+}
+
+.editor-lumen blockquote { border-left: 3px solid var(--accent); padding-left: 1rem; color: var(--muted); }
+.editor-lumen hr { border: none; border-top: 1px solid var(--line); margin: 1.5em 0; }
+.editor-lumen a { color: var(--primary); text-decoration: underline; text-underline-offset: 2px; }
+.editor-lumen mark { background: #FDE68A; color: inherit; border-radius: 4px; padding: 0 2px; }
+:root[data-theme="dark"] .editor-lumen mark { background: rgba(253, 230, 138, 0.3); }
+
+/* Texto de dica quando a nota está vazia */
+.editor-lumen .tiptap p.is-editor-empty:first-child::before {
+  content: attr(data-placeholder);
+  color: var(--muted);
+  float: left;
+  height: 0;
+  pointer-events: none;
+}
+
+/* Código */
+.editor-lumen code, .editor-lumen pre {
+  font-family: ui-monospace, "Cascadia Code", Consolas, "SF Mono", Menlo, monospace;
+}
+.editor-lumen :not(pre) > code {
+  background: var(--line); border-radius: 5px; padding: 0.1em 0.35em; font-size: 0.88em;
+}
+.editor-lumen pre {
+  background: #F6F8FA; color: #1F2328;
+  border: 1px solid var(--line);
+  border-radius: 12px; padding: 0.9rem 1rem;
+  font-size: 14px; line-height: 1.55; tab-size: 4;
+  white-space: pre; /* código não quebra linha: rola pro lado, igual no VS Code */
+  overflow-x: auto;
+}
+:root[data-theme="dark"] .editor-lumen pre { background: #1E1E1E; color: #D4D4D4; border-color: #2D2D2D; }
+.editor-lumen pre code { background: none; padding: 0; font-size: inherit; }
+
+/* Cores do código = tema Light+ do VS Code */
+.editor-lumen .hljs-comment, .editor-lumen .hljs-quote { color: #008000; font-style: italic; }
+.editor-lumen .hljs-keyword, .editor-lumen .hljs-literal { color: #0000FF; }
+.editor-lumen .hljs-meta, .editor-lumen .hljs-meta .hljs-keyword { color: #AF00DB; }
+.editor-lumen .hljs-type, .editor-lumen .hljs-built_in, .editor-lumen .hljs-title.class_ { color: #267F99; }
+.editor-lumen .hljs-string, .editor-lumen .hljs-meta .hljs-string { color: #A31515; }
+.editor-lumen .hljs-number { color: #098658; }
+.editor-lumen .hljs-title.function_, .editor-lumen .hljs-title { color: #795E26; }
+.editor-lumen .hljs-variable, .editor-lumen .hljs-params, .editor-lumen .hljs-attr { color: #001080; }
+
+/* Cores do código = tema Dark+ do VS Code */
+:root[data-theme="dark"] .editor-lumen .hljs-comment, :root[data-theme="dark"] .editor-lumen .hljs-quote { color: #6A9955; }
+:root[data-theme="dark"] .editor-lumen .hljs-keyword, :root[data-theme="dark"] .editor-lumen .hljs-literal { color: #569CD6; }
+:root[data-theme="dark"] .editor-lumen .hljs-meta, :root[data-theme="dark"] .editor-lumen .hljs-meta .hljs-keyword { color: #C586C0; }
+:root[data-theme="dark"] .editor-lumen .hljs-type, :root[data-theme="dark"] .editor-lumen .hljs-built_in, :root[data-theme="dark"] .editor-lumen .hljs-title.class_ { color: #4EC9B0; }
+:root[data-theme="dark"] .editor-lumen .hljs-string, :root[data-theme="dark"] .editor-lumen .hljs-meta .hljs-string { color: #CE9178; }
+:root[data-theme="dark"] .editor-lumen .hljs-number { color: #B5CEA8; }
+:root[data-theme="dark"] .editor-lumen .hljs-title.function_, :root[data-theme="dark"] .editor-lumen .hljs-title { color: #DCDCAA; }
+:root[data-theme="dark"] .editor-lumen .hljs-variable, :root[data-theme="dark"] .editor-lumen .hljs-params, :root[data-theme="dark"] .editor-lumen .hljs-attr { color: #9CDCFE; }
+
+/* Tabelas */
+.editor-lumen .tableWrapper { overflow-x: auto; }
+.editor-lumen table { border-collapse: collapse; width: 100%; table-layout: fixed; }
+.editor-lumen td, .editor-lumen th {
+  border: 1px solid var(--line); padding: 0.4rem 0.6rem; vertical-align: top; position: relative;
+}
+.editor-lumen th { background: var(--bg); font-weight: 600; text-align: left; }
+.editor-lumen .selectedCell::after {
+  content: ""; position: absolute; inset: 0; background: color-mix(in srgb, var(--primary) 12%, transparent); pointer-events: none;
+}
+
+/* Mais específico que o estilo padrão do editor (que quebra linha no código) */
+.editor-lumen .tiptap pre { white-space: pre; }
