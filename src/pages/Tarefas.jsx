@@ -176,11 +176,19 @@ export default function Tarefas() {
   }
 
   const tarefaArrastada = tarefas?.find((t) => t.id === arrastando)
+  const total = tarefas?.length ?? 0
+  const feitas = tarefas?.filter((t) => t.status === 'feito').length ?? 0
+  const pendentes = total - feitas
 
   return (
     <div>
       <div className="flex items-center justify-between gap-3">
-        <h1 className="text-3xl font-semibold tracking-tight">Tarefas</h1>
+        <div>
+          <h1 className="text-3xl font-semibold tracking-tight">Tarefas</h1>
+          <p className="text-sm text-muted">
+            {feitas} feitas · {pendentes} pendentes
+          </p>
+        </div>
         <motion.button
           whileTap={{ scale: 0.96 }}
           onClick={() => setEditando({ status: 'a_fazer' })}
