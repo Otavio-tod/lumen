@@ -304,10 +304,34 @@ export default function Notas() {
         ) : id ? (
           <p className="pt-10 text-center text-muted">Essa nota não existe mais.</p>
         ) : (
-          <div className="flex h-[60vh] flex-col items-center justify-center text-center text-muted">
-            <NotebookPen size={40} strokeWidth={1.4} />
-            <p className="mt-3">Escolha uma nota na lista ou crie uma nova</p>
-            <p className="mt-1 text-xs">Dica: Ctrl+K busca em todas as notas</p>
+          <div className="flex min-h-[60vh] flex-col items-center justify-center text-center">
+            <span className="flex h-16 w-16 items-center justify-center rounded-2xl bg-accent/15 text-accent">
+              <NotebookPen size={30} strokeWidth={1.6} />
+            </span>
+            <p className="mt-4 text-lg font-semibold">O que você aprendeu hoje?</p>
+            <p className="mt-1 text-sm text-muted">Explicar com suas palavras ajuda a fixar.</p>
+            <button onClick={criar} className="mt-4 rounded-xl bg-primary px-4 py-2 text-sm font-medium text-on-primary">
+              Escrever uma nota
+            </button>
+            {visiveis.length > 0 && vista !== 'lixeira' && (
+              <div className="mt-8 w-full max-w-sm text-left">
+                <p className="text-xs font-semibold text-muted">Continue de onde parou</p>
+                {[...visiveis]
+                  .sort((a, b) => b.atualizado_em.localeCompare(a.atualizado_em))
+                  .slice(0, 3)
+                  .map((n) => (
+                    <button
+                      key={n.id}
+                      onClick={() => irPara(n.id)}
+                      className="mt-2 flex w-full items-center gap-3 rounded-xl border border-line bg-card px-3 py-2.5 text-sm hover:border-primary"
+                    >
+                      <span className="min-w-0 flex-1 truncate text-left">{n.titulo || 'Sem título'}</span>
+                      <span className="shrink-0 text-xs text-muted">{tempoRelativo(n.atualizado_em)}</span>
+                    </button>
+                  ))}
+              </div>
+            )}
+            <p className="mt-6 text-xs text-muted">Dica: Ctrl+K busca em todas as notas</p>
           </div>
         )}
       </section>

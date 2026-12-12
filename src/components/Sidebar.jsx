@@ -81,7 +81,7 @@ export function Sidebar({ aberta, onFechar, onSair }) {
         <MiniPomodoro />
         <SeletorTema id="sidebar" />
         <div className="flex items-center gap-2 px-1">
-          <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-primary to-accent text-sm font-semibold text-white">
+          <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-primary text-sm font-semibold text-on-primary">
             {nome?.[0]?.toUpperCase()}
           </div>
           <span className="min-w-0 flex-1 truncate text-sm">{nome}</span>

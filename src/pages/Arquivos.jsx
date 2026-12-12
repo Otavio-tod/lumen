@@ -71,6 +71,12 @@ export default function Arquivos() {
     }
   }
 
+  // Filtrar por matéria também já escolhe a matéria do próximo envio
+  function filtrar(id) {
+    setFiltro(id)
+    setMateriaEnvio(id)
+  }
+
   async function excluir() {
     const alvo = apagando
     setApagando(null)
@@ -151,12 +157,15 @@ export default function Arquivos() {
 
       {materias.length > 0 && (
         <div className="-mx-1 mt-5 flex gap-1.5 overflow-x-auto px-1 pb-1">
-          <Chip ativo={!filtro} onClick={() => setFiltro('')}>
+          <Chip ativo={!filtro} onClick={() => filtrar('')}>
             Todos
           </Chip>
           {materias.map((m) => (
-            <Chip key={m.id} ativo={filtro === m.id} onClick={() => setFiltro(m.id)}>
+            <Chip key={m.id} ativo={filtro === m.id} onClick={() => filtrar(m.id)}>
               {m.emoji} {m.nome}
+              <span className="ml-1.5 tabular-nums opacity-70">
+                {(arquivos || []).filter((a) => a.materia_id === m.id).length}
+              </span>
             </Chip>
           ))}
         </div>
@@ -169,9 +178,12 @@ export default function Arquivos() {
           ))}
         </div>
       ) : visiveis.length === 0 ? (
-        <p className="mt-4 rounded-2xl border border-dashed border-line px-4 py-8 text-center text-sm text-muted">
-          Nenhum arquivo aqui ainda
-        </p>
+        <div className="mt-4 rounded-2xl border border-dashed border-line px-4 py-8 text-center text-sm text-muted">
+          <p>{filtro ? 'Nenhum arquivo nesta matéria' : 'Guarde aqui os PDFs e prints das aulas'}</p>
+          <button onClick={() => entrada.current.click()} className="mt-3 font-medium text-primary">
+            Enviar o primeiro →
+          </button>
+        </div>
       ) : (
         <div className="mt-4 space-y-2">
           <AnimatePresence initial={false}>
@@ -194,7 +206,7 @@ export default function Arquivos() {
                     </span>
                     <span className="min-w-0">
                       <span className="block truncate text-sm font-medium">{a.nome}</span>
-                      <span className="block text-xs text-muted">
+                      <span className="block text-xs tabular-nums text-muted">
                         {tamanho(a.tamanho)} · {tempoRelativo(a.criado_em)}
                       </span>
                     </span>

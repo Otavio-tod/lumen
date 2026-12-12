@@ -7,6 +7,7 @@ import { hojeISO } from '../lib/formato'
 import { useToast } from '../context/ToastContext'
 import { ModalFlashcard } from '../components/ModalFlashcard'
 import { Skeleton } from '../components/Skeleton'
+import { ChipsMateria } from '../components/ChipsMateria'
 
 const RESPOSTAS = [
   ['errei', 'Errei', 'bg-danger/12 text-danger'],
@@ -23,6 +24,7 @@ export default function Flashcards() {
   const [fila, setFila] = useState([])
   const [virado, setVirado] = useState(false)
   const [feitos, setFeitos] = useState(0)
+  const [filtro, setFiltro] = useState(null) // id da matéria (null = todas)
   const hoje = hojeISO()
 
   useEffect(() => {
@@ -37,7 +39,8 @@ export default function Flashcards() {
       })
   }, [avisar])
 
-  const paraHoje = useMemo(() => cards?.filter((c) => c.proxima_revisao <= hoje) || [], [cards, hoje])
+  const visiveis = useMemo(() => cards?.filter((c) => !filtro || c.materia_id === filtro) || [], [cards, filtro])
+  const paraHoje = useMemo(() => visiveis.filter((c) => c.proxima_revisao <= hoje), [visiveis, hoje])
   const materiaPorId = useMemo(() => Object.fromEntries(materias.map((m) => [m.id, m])), [materias])
 
   function comecar() {
@@ -81,6 +84,20 @@ export default function Flashcards() {
     excluirFlashcard(c.id).catch(() => avisar('Não consegui excluir', 'erro'))
   }
 
+  // Atalhos na revisão: espaço vira o cartão; 1, 2 e 3 respondem
+  useEffect(() => {
+    if (!revisando || !fila[0]) return
+    function tecla(e) {
+      if (e.repeat || e.ctrlKey || e.metaKey || e.altKey) return
+      if (e.code === 'Space' && !virado) {
+        e.preventDefault()
+        setVirado(true)
+      } else if (virado && RESPOSTAS[Number(e.key) - 1]) responder(RESPOSTAS[Number(e.key) - 1][0])
+    }
+    window.addEventListener('keydown', tecla)
+    return () => window.removeEventListener('keydown', tecla)
+  })
+
   // ---------- Modo revisão ----------
   if (revisando) {
     const atual = fila[0]
@@ -90,7 +107,14 @@ export default function Flashcards() {
           <button onClick={() => setRevisando(false)} className="text-sm font-medium text-primary">
             ← Sair da revisão
           </button>
-          <span className="text-sm text-muted">{atual ? `${fila.length} restantes` : ''}</span>
+          <span className="text-sm tabular-nums text-muted">{atual ? `${fila.length} restantes` : ''}</span>
+        </div>
+        <div className="mt-3 h-1.5 overflow-hidden rounded-full bg-line">
+          <motion.div
+            className="h-full origin-left rounded-full bg-accent"
+            initial={false}
+            animate={{ scaleX: feitos / (feitos + fila.length || 1) }}
+          />
         </div>
         {!atual ? (
           <div className="sombra mt-8 rounded-3xl border border-line bg-card px-6 py-14 text-center">
@@ -110,9 +134,9 @@ export default function Flashcards() {
           <>
             <motion.button
               key={atual.id + (virado ? 'v' : 'f')}
-              initial={{ opacity: 0, scale: 0.97 }}
-              animate={{ opacity: 1, scale: 1 }}
-              transition={{ duration: 0.15 }}
+              initial={{ opacity: 0, rotateY: virado ? -70 : 0, scale: virado ? 1 : 0.97 }}
+              animate={{ opacity: 1, rotateY: 0, scale: 1 }}
+              transition={{ duration: 0.25 }}
               onClick={() => setVirado(true)}
               className="sombra mt-6 flex min-h-64 w-full flex-col items-center justify-center rounded-3xl border border-line bg-card p-8 text-center"
             >
@@ -120,7 +144,7 @@ export default function Flashcards() {
                 {virado ? 'Resposta' : 'Pergunta'}
               </span>
               <span className="whitespace-pre-wrap text-xl font-medium">{virado ? atual.verso : atual.frente}</span>
-              {!virado && <span className="mt-6 text-xs text-muted">Toque pra ver a resposta</span>}
+              {!virado && <span className="mt-6 text-xs text-muted">Toque ou aperte espaço</span>}
             </motion.button>
             <div className="mt-5 grid h-16 grid-cols-3 gap-3">
               {virado &&
@@ -153,12 +177,16 @@ export default function Flashcards() {
         <h1 className="text-3xl font-semibold tracking-tight">Flashcards</h1>
         <motion.button
           whileTap={{ scale: 0.96 }}
-          onClick={() => setEditando({})}
+          onClick={() => setEditando({ materia_id: filtro })}
           className="flex items-center gap-1.5 rounded-xl bg-primary px-3.5 py-2 text-sm font-medium text-on-primary"
         >
           <Plus size={17} /> Novo cartão
         </motion.button>
       </div>
+
+      {materias.length > 0 && (
+        <ChipsMateria materias={materias} valor={filtro} onMudar={setFiltro} rotuloVazio="Todas" className="mt-4" />
+      )}
 
       {cards === null ? (
         <Skeleton className="mt-6 h-32" />
@@ -172,7 +200,9 @@ export default function Flashcards() {
               <p className="font-medium">
                 {paraHoje.length === 0 ? 'Nada pra revisar hoje 🎉' : `${paraHoje.length} para revisar hoje`}
               </p>
-              <p className="text-sm text-muted">{cards.length} cartões no total</p>
+              <p className="text-sm tabular-nums text-muted">
+                {visiveis.length} {visiveis.length === 1 ? 'cartão' : 'cartões'}
+              </p>
             </div>
             <button
               onClick={comecar}
@@ -183,14 +213,22 @@ export default function Flashcards() {
             </button>
           </div>
 
-          {cards.length === 0 ? (
-            <p className="mt-6 rounded-2xl border border-dashed border-line px-4 py-10 text-center text-sm text-muted">
-              Crie cartões aqui, ou dentro de uma nota: selecione um texto e clique em “Criar flashcard” na barra do
-              editor.
-            </p>
+          {visiveis.length === 0 ? (
+            <div className="mt-6 rounded-2xl border border-dashed border-line px-4 py-10 text-center">
+              <p className="font-medium">Transforme dúvidas em cartões</p>
+              <p className="mt-1 text-sm text-muted">
+                Crie aqui, ou selecione um texto dentro de uma nota e clique em “Criar flashcard”.
+              </p>
+              <button
+                onClick={() => setEditando({ materia_id: filtro })}
+                className="mt-4 rounded-xl bg-primary/12 px-4 py-2 text-sm font-medium text-primary"
+              >
+                Criar cartão
+              </button>
+            </div>
           ) : (
             <div className="mt-6 grid gap-3 sm:grid-cols-2">
-              {cards.map((c) => (
+              {visiveis.map((c) => (
                 <div key={c.id} className="sombra group rounded-2xl border border-line bg-card p-4">
                   <div className="flex items-start gap-2">
                     <p className="flex-1 text-sm font-medium">{c.frente}</p>

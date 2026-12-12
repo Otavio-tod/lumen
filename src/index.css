@@ -69,6 +69,14 @@ html, body {
 
 .sombra { box-shadow: var(--sombra); }
 
+/* Microinteração: todo botão "afunda" de leve ao ser apertado */
+button:not(:disabled):active { scale: 0.97; }
+
+/* Quem pede menos movimento no sistema não vê animações de CSS */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+}
+
 /* Contorno visível pra quem navega pelo teclado */
 :focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
 
