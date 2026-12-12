@@ -1,6 +1,6 @@
-// Blocos cinza piscando enquanto a página carrega (melhor que tela em branco)
+// Blocos cinza parados enquanto a página carrega (melhor que tela em branco)
 export function Skeleton({ className = '' }) {
-  return <div className={`esqueleto animate-pulse rounded-xl bg-line/70 ${className}`} />
+  return <div className={`esqueleto rounded-xl bg-line/70 ${className}`} />
 }
 
 export function SkeletonPagina() {
