@@ -17,6 +17,8 @@ import {
 import { minutosPorDia, sequencia, formatarMinutos } from '../lib/estudo'
 import { tempoRelativo, textoPrazo, diasAte, hojeISO, somarDias, chaveDia, TIPOS_EVENTO } from '../lib/formato'
 import { Skeleton } from '../components/Skeleton'
+import { usePomodoro } from '../context/PomodoroContext'
+import { ProximoPasso, PrimeirosPassos, EstanteMaterias, SemanaDeLuz } from '../components/PainelInicio'
 
 function saudacao() {
   const hora = new Date().getHours()
@@ -40,7 +42,8 @@ export default function Hoje() {
   const [eventos, setEventos] = useState(null)
   const [estudo, setEstudo] = useState(null)
   const [revisar, setRevisar] = useState(0)
-  const [materias, setMaterias] = useState([])
+  const [materias, setMaterias] = useState(null)
+  const pomo = usePomodoro()
   const [novaTarefa, setNovaTarefa] = useState('')
 
   useEffect(() => {
@@ -48,9 +51,9 @@ export default function Hoje() {
     listarSessoes(new Date(somarDias(hoje, -60) + 'T00:00').toISOString())
       .then((ss) => {
         const porDia = minutosPorDia(ss)
-        setEstudo({ seq: sequencia(porDia), hoje: porDia[hoje] || 0 })
+        setEstudo({ seq: sequencia(porDia), hoje: porDia[hoje] || 0, porDia })
       })
-      .catch(() => setEstudo({ seq: 0, hoje: 0 }))
+      .catch(() => setEstudo({ seq: 0, hoje: 0, porDia: {} }))
     contarFlashcardsParaHoje(hoje)
       .then(setRevisar)
       .catch(() => {})
@@ -119,7 +122,40 @@ export default function Hoje() {
     }
   }
 
-  const corDaMateria = Object.fromEntries(materias.map((m) => [m.id, m.cor]))
+  const corDaMateria = Object.fromEntries((materias || []).map((m) => [m.id, m.cor]))
+
+  const pomoAtivo = pomo.rodando || pomo.restanteMs < pomo.totalMs
+
+  function focar(materiaId) {
+    // Com um Pomodoro em andamento, não troca a matéria
+    if (pomoAtivo) avisar('Já tem um Pomodoro em andamento', 'info')
+    else pomo.escolherMateria(materiaId || null)
+    navegar('/foco')
+  }
+
+  const carregado = materias !== null && tarefas !== null && estudo !== null && ultima !== undefined
+
+  // Escolhe a sugestão mais urgente
+  function proximoPasso() {
+    const urgente = deHoje?.[0]
+    const andamento = tarefas.find((t) => t.status === 'fazendo')
+    const pendente = tarefas.find((t) => t.status !== 'feito')
+    const focarTarefa = (t, texto) => ({ titulo: t.titulo, texto, botao: 'Focar nisso', acao: () => focar(t.materia_id) })
+    if (pomoAtivo) return { titulo: 'Seu foco está em andamento', texto: 'Volte para o relógio.', botao: 'Voltar ao foco', para: '/foco' }
+    if (urgente) return focarTarefa(urgente, `Prazo: ${textoPrazo(urgente.prazo)}`)
+    if (revisar > 0)
+      return {
+        titulo: `${revisar} ${revisar === 1 ? 'flashcard esperando' : 'flashcards esperando'}`,
+        texto: 'Revisar hoje ajuda a não esquecer.',
+        botao: 'Revisar agora',
+        para: '/flashcards',
+      }
+    if (andamento) return focarTarefa(andamento, 'Você já começou esta. Continue de onde parou.')
+    if (materias.length === 0)
+      return { titulo: 'O que você está estudando?', texto: 'Crie sua primeira matéria para organizar o resto.', botao: 'Criar matéria', para: '/materias' }
+    if (pendente) return focarTarefa(pendente, 'Um bloco de foco já tira isso do papel.')
+    return { titulo: 'Tudo em dia', texto: 'Que tal um bloco de estudo livre?', botao: 'Abrir o foco', para: '/foco' }
+  }
 
   const textoData = new Date().toLocaleDateString('pt-BR', { weekday: 'long', day: 'numeric', month: 'long' })
   const nome = user?.user_metadata?.nome
@@ -132,7 +168,24 @@ export default function Hoje() {
         {nome ? `, ${nome}` : ''}
       </h1>
 
-      <motion.div variants={lista} initial="escondido" animate="mostrar" className="mt-8 grid gap-4 sm:grid-cols-2">
+      {carregado ? (
+        <>
+          <ProximoPasso passo={proximoPasso()} />
+          <PrimeirosPassos
+            passos={[
+              { nome: 'Criar uma matéria', dica: 'A base de tudo', para: '/materias', feito: materias.length > 0 },
+              { nome: 'Anotar uma tarefa', dica: 'Um passo pequeno', para: '/tarefas', feito: tarefas.length > 0 },
+              { nome: 'Escrever uma nota', dica: 'Com suas palavras', para: '/notas', feito: Boolean(ultima) },
+              { nome: 'Fazer um foco', dica: 'Acende sua primeira luz', para: '/foco', feito: Object.keys(estudo.porDia).length > 0 },
+            ]}
+          />
+          <EstanteMaterias materias={materias} tarefas={tarefas} onFocar={focar} />
+        </>
+      ) : (
+        <Skeleton className="mt-6 h-40" />
+      )}
+
+      <motion.div variants={lista} initial="escondido" animate="mostrar" className="mt-6 grid gap-4 sm:grid-cols-2">
         <Cartao titulo="Tarefas de hoje" Icone={CheckSquare} cor="text-primary bg-primary/12" link="/tarefas">
           {deHoje === undefined ? (
             <Carregando />
@@ -228,11 +281,12 @@ export default function Hoje() {
           ) : (
             <div>
               <p className="text-4xl font-semibold tracking-tight tabular-nums">
-                {estudo.seq} {estudo.seq === 1 ? 'dia' : 'dias'} 🔥
+                {estudo.seq} {estudo.seq === 1 ? 'dia' : 'dias'}
               </p>
               <p className="text-sm text-muted">
                 {estudo.hoje ? `Hoje: ${formatarMinutos(estudo.hoje)} de foco` : 'Ainda sem foco hoje'}
               </p>
+              <SemanaDeLuz porDia={estudo.porDia} />
               <Link
                 to="/foco"
                 className="mt-3 mr-2 inline-block rounded-lg bg-primary px-3 py-1.5 text-xs font-medium text-on-primary"
