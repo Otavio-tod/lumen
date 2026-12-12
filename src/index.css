@@ -69,6 +69,10 @@ html, body {
 
 .sombra { box-shadow: var(--sombra); }
 
+/* Os blocos cinzas de "carregando" só aparecem se demorar: carregamento rápido não pisca */
+.esqueleto { animation: aparecer 0.2s ease-out 0.25s both, pulse 2s cubic-bezier(0.4, 0, 0.6, 1) 0.5s infinite; }
+@keyframes aparecer { from { opacity: 0; } }
+
 /* Microinteração: todo botão "afunda" de leve ao ser apertado */
 button:not(:disabled):active { scale: 0.97; }
 

@@ -63,18 +63,21 @@ export default function Layout() {
               aberta ? 'md:pl-[284px]' : 'md:pl-20'
             }`}
           >
-            <div className="mx-auto max-w-6xl">
-              <AnimatePresence mode="wait" initial={false}>
-                <motion.div
-                  key={secao}
-                  initial={{ opacity: 0, y: 10 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  exit={{ opacity: 0, y: -6 }}
-                  transition={{ duration: 0.18, ease: 'easeOut' }}
-                >
-                  <Suspense fallback={<SkeletonPagina />}>{pagina}</Suspense>
-                </motion.div>
-              </AnimatePresence>
+            <div className="relative mx-auto max-w-6xl">
+              {/* Suspense por fora: a página atual continua na tela enquanto a próxima baixa */}
+              <Suspense fallback={<SkeletonPagina />}>
+                {/* popLayout: a antiga se dissolve enquanto a nova já aparece (sem tela vazia) */}
+                <AnimatePresence mode="popLayout" initial={false}>
+                  <motion.div
+                    key={secao}
+                    initial={{ opacity: 0, y: 8 }}
+                    animate={{ opacity: 1, y: 0, transition: { duration: 0.4, ease: [0.22, 1, 0.36, 1] } }}
+                    exit={{ opacity: 0, transition: { duration: 0.2, ease: 'easeOut' } }}
+                  >
+                    {pagina}
+                  </motion.div>
+                </AnimatePresence>
+              </Suspense>
             </div>
           </main>
 
