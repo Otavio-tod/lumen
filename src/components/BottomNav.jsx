@@ -3,6 +3,7 @@ import { NavLink, useLocation } from 'react-router-dom'
 import { AnimatePresence, motion } from 'motion/react'
 import { Ellipsis, LogOut, Search } from 'lucide-react'
 import { useBusca } from '../context/BuscaContext'
+import { useNotificacoes } from '../context/NotificacoesContext'
 import { PAGINAS, ATALHOS_CELULAR } from '../lib/navegacao'
 import { SeletorTema } from './SeletorTema'
 
@@ -14,6 +15,7 @@ export function BottomNav({ onSair }) {
   const [maisAberto, setMaisAberto] = useState(false)
   const { pathname } = useLocation()
   const abrirBusca = useBusca()
+  const { pendentes } = useNotificacoes()
   const maisAtivo = resto.some((p) => p.to === pathname)
 
   return (
@@ -25,7 +27,8 @@ export function BottomNav({ onSair }) {
               {({ isActive }) => <ItemBarra Icone={Icone} label={label} ativo={isActive} />}
             </NavLink>
           ))}
-          <button className="flex-1" onClick={() => setMaisAberto(true)}>
+          <button className="relative flex-1" onClick={() => setMaisAberto(true)}>
+            {pendentes > 0 && <span className="absolute right-1/4 top-1 h-2.5 w-2.5 rounded-full bg-danger" />}
             <ItemBarra Icone={Ellipsis} label="Mais" ativo={maisAtivo} />
           </button>
         </div>
@@ -78,6 +81,9 @@ export function BottomNav({ onSair }) {
                   >
                     <Icone size={22} />
                     {label}
+                    {to === '/notificacoes' && pendentes > 0 && (
+                      <span className="rounded-full bg-danger px-1.5 text-[11px] font-semibold text-white">{pendentes}</span>
+                    )}
                   </NavLink>
                 ))}
               </div>

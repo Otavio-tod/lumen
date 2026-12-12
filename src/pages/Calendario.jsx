@@ -5,6 +5,7 @@ import { ChevronLeft, ChevronRight, Plus, CheckSquare } from 'lucide-react'
 import { listarEventos, criarEvento, atualizarEvento, excluirEvento, listarTarefas, atualizarTarefa, listarMaterias } from '../lib/dados'
 import { TIPOS_EVENTO, chaveDia, hojeISO, somarDias } from '../lib/formato'
 import { useToast } from '../context/ToastContext'
+import { useNotificacoes } from '../context/NotificacoesContext'
 import { Segmentado } from '../components/Formulario'
 import { ModalEvento } from '../components/ModalEvento'
 
@@ -22,6 +23,7 @@ function mudarMes(chave, quantos) {
 export default function Calendario() {
   const avisar = useToast()
   const navegar = useNavigate()
+  const { recarregar } = useNotificacoes()
   const hoje = hojeISO()
   const [modo, setModo] = useState('mes')
   const [diaSel, setDiaSel] = useState(hoje)
@@ -119,6 +121,7 @@ export default function Calendario() {
         setEventos((l) => [...l, novo].sort((a, b) => a.inicio.localeCompare(b.inicio)))
         avisar('Evento criado', 'sucesso')
       }
+      recarregar()
     } catch {
       avisar('Não consegui salvar o evento', 'erro')
     }
@@ -129,6 +132,7 @@ export default function Calendario() {
     setEventos((l) => l.filter((e) => e.id !== ev.id))
     try {
       await excluirEvento(ev.id)
+      recarregar()
     } catch {
       avisar('Não consegui excluir', 'erro')
     }
@@ -147,6 +151,7 @@ export default function Calendario() {
         await atualizarEvento(item.id, { concluido: novo })
         setEventos((l) => trocar(l, { concluido: novo }))
       }
+      recarregar() // atualiza o número das notificações
     } catch {
       avisar('Não consegui salvar a marcação', 'erro')
     }

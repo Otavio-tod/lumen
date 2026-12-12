@@ -10,6 +10,7 @@ import { useAuth } from '../context/AuthContext'
 import { useToast } from '../context/ToastContext'
 import { BuscaProvider } from '../context/BuscaContext'
 import { PomodoroProvider } from '../context/PomodoroContext'
+import { NotificacoesProvider } from '../context/NotificacoesContext'
 import { MiniPomodoro } from './MiniPomodoro'
 import { ler, salvar } from '../lib/armazenamento'
 
@@ -37,6 +38,7 @@ export default function Layout() {
   return (
     <PomodoroProvider>
       <BuscaProvider>
+        <NotificacoesProvider>
         <div className="min-h-dvh">
           <Sidebar aberta={aberta} onFechar={() => mudarSidebar(false)} onSair={() => setConfirmarSaida(true)} />
 
@@ -89,6 +91,7 @@ export default function Layout() {
             onFechar={() => setConfirmarSaida(false)}
           />
         </div>
+        </NotificacoesProvider>
       </BuscaProvider>
     </PomodoroProvider>
   )

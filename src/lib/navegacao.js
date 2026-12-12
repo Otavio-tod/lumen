@@ -1,8 +1,9 @@
-import { Sun, Timer, BookOpen, NotebookPen, KanbanSquare, CalendarDays, Layers, FolderOpen } from 'lucide-react'
+import { Bell, Sun, Timer, BookOpen, NotebookPen, KanbanSquare, CalendarDays, Layers, FolderOpen } from 'lucide-react'
 
 // Uma lista só, usada pela barra lateral, pela barra do celular e pelas rotas
 export const PAGINAS = [
   { to: '/', label: 'Hoje', icone: Sun },
+  { to: '/notificacoes', label: 'Notificações', icone: Bell },
   {
     to: '/materias',
     label: 'Matérias',

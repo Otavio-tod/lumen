@@ -6,11 +6,13 @@ import { SeletorTema } from './SeletorTema'
 import { MiniPomodoro } from './MiniPomodoro'
 import { useAuth } from '../context/AuthContext'
 import { useBusca } from '../context/BuscaContext'
+import { useNotificacoes } from '../context/NotificacoesContext'
 
 // Barra lateral flutuante estilo macOS (só no computador)
 export function Sidebar({ aberta, onFechar, onSair }) {
   const { user } = useAuth()
   const abrirBusca = useBusca()
+  const { pendentes } = useNotificacoes()
   const nome = user?.user_metadata?.nome || user?.email
 
   return (
@@ -64,6 +66,11 @@ export function Sidebar({ aberta, onFechar, onSair }) {
                 )}
                 <Icone size={18} className="relative" />
                 <span className="relative">{label}</span>
+                {to === '/notificacoes' && pendentes > 0 && (
+                  <span className="relative ml-auto rounded-full bg-danger px-1.5 text-[11px] font-semibold text-white">
+                    {pendentes}
+                  </span>
+                )}
               </motion.div>
             )}
           </NavLink>

@@ -11,6 +11,7 @@ import ConfigFaltando from './pages/ConfigFaltando'
 const Layout = lazy(() => import('./components/Layout'))
 const Login = lazy(() => import('./pages/Login'))
 const Hoje = lazy(() => import('./pages/Hoje'))
+const Notificacoes = lazy(() => import('./pages/Notificacoes'))
 const Materias = lazy(() => import('./pages/Materias'))
 const Notas = lazy(() => import('./pages/Notas'))
 const Tarefas = lazy(() => import('./pages/Tarefas'))
@@ -39,6 +40,7 @@ function Rotas() {
         <Routes>
           <Route element={<Layout />}>
             <Route index element={<Hoje />} />
+            <Route path="notificacoes" element={<Notificacoes />} />
             <Route path="materias" element={<Materias />} />
             <Route path="notas/:id?" element={<Notas />} />
             <Route path="tarefas" element={<Tarefas />} />
