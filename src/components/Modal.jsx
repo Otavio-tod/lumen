@@ -49,7 +49,7 @@ export function Confirmar({ aberto, titulo, texto, botao = 'Confirmar', perigo, 
         </button>
         <button
           onClick={onConfirmar}
-          className={`rounded-xl px-4 py-2 text-sm font-medium text-white ${perigo ? 'bg-danger' : 'bg-primary'}`}
+          className={`rounded-xl px-4 py-2 text-sm font-medium text-on-primary ${perigo ? 'bg-danger' : 'bg-primary'}`}
         >
           {botao}
         </button>

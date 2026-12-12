@@ -130,7 +130,7 @@ export default function Arquivos() {
           <motion.button
             whileTap={{ scale: 0.96 }}
             onClick={() => entrada.current.click()}
-            className="flex items-center gap-2 rounded-xl bg-primary px-4 py-2 text-sm font-medium text-white"
+            className="flex items-center gap-2 rounded-xl bg-primary px-4 py-2 text-sm font-medium text-on-primary"
           >
             {enviando > 0 ? <Loader2 size={16} className="animate-spin" /> : <Upload size={16} />}
             {enviando > 0 ? 'Enviando…' : 'Escolher arquivos'}

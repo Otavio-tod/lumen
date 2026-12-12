@@ -196,7 +196,7 @@ export default function Notas() {
             <motion.button
               whileTap={{ scale: 0.94 }}
               onClick={criar}
-              className="flex items-center gap-1 rounded-xl bg-primary px-3 py-2 text-sm font-medium text-white"
+              className="flex items-center gap-1 rounded-xl bg-primary px-3 py-2 text-sm font-medium text-on-primary"
             >
               <Plus size={17} /> Nova
             </motion.button>

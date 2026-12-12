@@ -192,7 +192,7 @@ export default function Tarefas() {
         <motion.button
           whileTap={{ scale: 0.96 }}
           onClick={() => setEditando({ status: 'a_fazer' })}
-          className="flex items-center gap-1.5 rounded-xl bg-primary px-3.5 py-2 text-sm font-medium text-white"
+          className="flex items-center gap-1.5 rounded-xl bg-primary px-3.5 py-2 text-sm font-medium text-on-primary"
         >
           <Plus size={17} /> Nova tarefa
         </motion.button>

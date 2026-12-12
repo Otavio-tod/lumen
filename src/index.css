@@ -8,6 +8,7 @@
   --color-muted: var(--muted);
   --color-line: var(--line);
   --color-primary: var(--primary);
+  --color-on-primary: var(--on-primary);
   --color-accent: var(--accent);
   --color-success: var(--success);
   --color-warning: var(--warning);
@@ -17,29 +18,36 @@
 
 /* Modo claro */
 :root {
-  --bg: #F5F5F7;
-  --card: #FFFFFF;
-  --fg: #1D1D1F;
-  --muted: #6E6E73;
-  --line: #E5E5EA;
-  --primary: #5B7FFF;
-  --accent: #A78BFA;
-  --success: #34C759;
-  --warning: #FF9F0A;
-  --danger: #FF453A;
-  --glass: rgba(255, 255, 255, 0.72);
+  --bg: #F2F1EC;
+  --card: #FFFEFB;
+  --fg: #171A19;
+  --muted: #5A615E;
+  --line: #DEDCD3;
+  --primary: #0B6E67;      /* verde-petróleo: a cor do Lumen */
+  --on-primary: #FFFFFF;   /* texto em cima da cor principal */
+  --accent: #8A5A00;       /* âmbar: a "luz" */
+  --success: #1C7C45;
+  --warning: #A94F00;
+  --danger: #C42B1C;
+  --glass: rgba(255, 254, 251, 0.78);
   --sombra: 0 1px 2px rgba(0, 0, 0, 0.04), 0 8px 24px rgba(0, 0, 0, 0.06);
   color-scheme: light;
 }
 
 /* Modo escuro */
 :root[data-theme="dark"] {
-  --bg: #1C1C1E;
-  --card: #2C2C2E;
-  --fg: #F5F5F7;
-  --muted: #98989D;
-  --line: #3A3A3C;
-  --glass: rgba(44, 44, 46, 0.72);
+  --bg: #101312;
+  --card: #1A1F1D;
+  --fg: #ECEFEA;
+  --muted: #9AA49F;
+  --line: #2D3532;
+  --primary: #4FD1BC;
+  --on-primary: #06201D;
+  --accent: #F0BC55;
+  --success: #5CD68A;
+  --warning: #FFA45C;
+  --danger: #FF7A6E;
+  --glass: rgba(26, 31, 29, 0.78);
   --sombra: 0 1px 2px rgba(0, 0, 0, 0.3), 0 8px 24px rgba(0, 0, 0, 0.35);
   color-scheme: dark;
 }
@@ -60,6 +68,9 @@ html, body {
 }
 
 .sombra { box-shadow: var(--sombra); }
+
+/* Contorno visível pra quem navega pelo teclado */
+:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
 
 /* Espaço do "queixo" do iPhone */
 .pb-seguro { padding-bottom: max(0.5rem, env(safe-area-inset-bottom)); }

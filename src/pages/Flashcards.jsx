@@ -101,7 +101,7 @@ export default function Flashcards() {
             </p>
             <button
               onClick={() => setRevisando(false)}
-              className="mt-6 rounded-xl bg-primary px-5 py-2 text-sm font-medium text-white"
+              className="mt-6 rounded-xl bg-primary px-5 py-2 text-sm font-medium text-on-primary"
             >
               Voltar
             </button>
@@ -154,7 +154,7 @@ export default function Flashcards() {
         <motion.button
           whileTap={{ scale: 0.96 }}
           onClick={() => setEditando({})}
-          className="flex items-center gap-1.5 rounded-xl bg-primary px-3.5 py-2 text-sm font-medium text-white"
+          className="flex items-center gap-1.5 rounded-xl bg-primary px-3.5 py-2 text-sm font-medium text-on-primary"
         >
           <Plus size={17} /> Novo cartão
         </motion.button>
@@ -177,7 +177,7 @@ export default function Flashcards() {
             <button
               onClick={comecar}
               disabled={paraHoje.length === 0}
-              className="rounded-xl bg-primary px-4 py-2 text-sm font-medium text-white disabled:opacity-40"
+              className="rounded-xl bg-primary px-4 py-2 text-sm font-medium text-on-primary disabled:opacity-40"
             >
               Revisar
             </button>

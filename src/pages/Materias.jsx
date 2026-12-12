@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { AnimatePresence, motion } from 'motion/react'
 import { Plus, Pencil, Trash2 } from 'lucide-react'
-import { listarMaterias, criarMateria, atualizarMateria, excluirMateria, contarNotasPorMateria } from '../lib/dados'
+import { listarMaterias, criarMateria, atualizarMateria, excluirMateria, contarNotasPorMateria, listarTarefas, criarTarefa } from '../lib/dados'
 import { CORES_MATERIA } from '../lib/formato'
 import { useToast } from '../context/ToastContext'
 import { ModalMateria } from '../components/ModalMateria'
@@ -24,8 +24,14 @@ export default function Materias() {
   const [contagem, setContagem] = useState({})
   const [editando, setEditando] = useState(null) // null = fechado, {} = nova, {...} = editar
   const [apagando, setApagando] = useState(null)
+  const [tarefas, setTarefas] = useState([])
+  const [anotando, setAnotando] = useState(null) // id da matéria com o campo de tarefa aberto
+  const [titulo, setTitulo] = useState('')
 
   useEffect(() => {
+    listarTarefas()
+      .then(setTarefas)
+      .catch(() => {})
     Promise.all([listarMaterias(), contarNotasPorMateria()])
       .then(([lista, cont]) => {
         setMaterias(lista)
@@ -78,6 +84,24 @@ export default function Materias() {
     }
   }
 
+  async function adicionarTarefa(e, materiaId) {
+    e.preventDefault()
+    const texto = titulo.trim()
+    if (!texto) return
+    setTitulo('')
+    try {
+      const nova = await criarTarefa({ titulo: texto, status: 'a_fazer', materia_id: materiaId, ordem: Date.now() / 1000 })
+      setTarefas((l) => [...l, nova])
+      setAnotando(null)
+      avisar('Tarefa criada', 'sucesso')
+    } catch {
+      setTitulo(texto)
+      avisar('Não consegui criar a tarefa', 'erro')
+    }
+  }
+
+  const abertas = (id) => tarefas.filter((t) => t.materia_id === id && t.status !== 'feito').length
+
   return (
     <div>
       <div className="flex items-center justify-between gap-3">
@@ -85,7 +109,7 @@ export default function Materias() {
         <motion.button
           whileTap={{ scale: 0.96 }}
           onClick={() => setEditando({})}
-          className="flex items-center gap-1.5 rounded-xl bg-primary px-3.5 py-2 text-sm font-medium text-white"
+          className="flex items-center gap-1.5 rounded-xl bg-primary px-3.5 py-2 text-sm font-medium text-on-primary"
         >
           <Plus size={17} /> Nova matéria
         </motion.button>
@@ -161,9 +185,44 @@ export default function Materias() {
                   </div>
                 </div>
                 <h2 className="mt-3 font-medium">{m.nome}</h2>
-                <p className="text-sm text-muted">
-                  {contagem[m.id] || 0} {contagem[m.id] === 1 ? 'nota' : 'notas'}
+                <p className="text-sm tabular-nums text-muted">
+                  {contagem[m.id] || 0} {contagem[m.id] === 1 ? 'nota' : 'notas'} · {abertas(m.id)}{' '}
+                  {abertas(m.id) === 1 ? 'tarefa aberta' : 'tarefas abertas'}
                 </p>
+
+                {/* Ações rápidas: o stopPropagation impede que o clique abra as notas */}
+                <div className="mt-4 border-t border-line pt-3" onClick={(e) => e.stopPropagation()}>
+                  {anotando === m.id ? (
+                    <form onSubmit={(e) => adicionarTarefa(e, m.id)}>
+                      <input
+                        autoFocus
+                        value={titulo}
+                        onChange={(e) => setTitulo(e.target.value)}
+                        onKeyDown={(e) => e.key === 'Escape' && setAnotando(null)}
+                        placeholder="Título e Enter (Esc fecha)"
+                        aria-label={'Nova tarefa de ' + m.nome}
+                        className="w-full rounded-lg border border-line bg-bg px-2.5 py-1.5 text-sm outline-none focus:border-primary"
+                      />
+                    </form>
+                  ) : (
+                    <div className="flex items-center gap-4 text-sm font-medium">
+                      <button
+                        onClick={() => {
+                          setTitulo('')
+                          setAnotando(m.id)
+                        }}
+                        className="py-1.5 text-primary"
+                      >
+                        + Tarefa
+                      </button>
+                      {abertas(m.id) > 0 && (
+                        <button onClick={() => navegar('/tarefas')} className="py-1.5 text-muted hover:text-fg">
+                          Ver quadro →
+                        </button>
+                      )}
+                    </div>
+                  )}
+                </div>
               </motion.div>
             ))}
           </AnimatePresence>

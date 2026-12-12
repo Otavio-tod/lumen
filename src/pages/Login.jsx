@@ -162,7 +162,7 @@ export default function Login() {
           <motion.button
             whileTap={{ scale: 0.98 }}
             disabled={enviando}
-            className="flex w-full items-center justify-center gap-2 rounded-xl bg-primary py-2.5 text-[15px] font-medium text-white transition-opacity disabled:opacity-60"
+            className="flex w-full items-center justify-center gap-2 rounded-xl bg-primary py-2.5 text-[15px] font-medium text-on-primary transition-opacity disabled:opacity-60"
           >
             {enviando && <Loader2 size={17} className="animate-spin" />}
             {modo === 'entrar' ? 'Entrar' : 'Criar conta'}

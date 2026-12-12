@@ -8,6 +8,8 @@ import {
   ultimaNota,
   listarTarefas,
   atualizarTarefa,
+  criarTarefa,
+  listarMaterias,
   listarEventos,
   listarSessoes,
   contarFlashcardsParaHoje,
@@ -38,6 +40,8 @@ export default function Hoje() {
   const [eventos, setEventos] = useState(null)
   const [estudo, setEstudo] = useState(null)
   const [revisar, setRevisar] = useState(0)
+  const [materias, setMaterias] = useState([])
+  const [novaTarefa, setNovaTarefa] = useState('')
 
   useEffect(() => {
     const hoje = hojeISO()
@@ -49,6 +53,9 @@ export default function Hoje() {
       .catch(() => setEstudo({ seq: 0, hoje: 0 }))
     contarFlashcardsParaHoje(hoje)
       .then(setRevisar)
+      .catch(() => {})
+    listarMaterias()
+      .then(setMaterias)
       .catch(() => {})
     ultimaNota()
       .then(setUltima)
@@ -97,6 +104,23 @@ export default function Hoje() {
     }
   }
 
+  // Ação rápida: cria uma tarefa com prazo pra hoje, sem abrir modal
+  async function adicionarHoje(e) {
+    e.preventDefault()
+    const titulo = novaTarefa.trim()
+    if (!titulo) return
+    setNovaTarefa('')
+    try {
+      const nova = await criarTarefa({ titulo, status: 'a_fazer', prazo: hojeISO(), ordem: Date.now() / 1000 })
+      setTarefas((l) => [...(l || []), nova])
+    } catch {
+      setNovaTarefa(titulo)
+      avisar('Não consegui criar a tarefa', 'erro')
+    }
+  }
+
+  const corDaMateria = Object.fromEntries(materias.map((m) => [m.id, m.cor]))
+
   const textoData = new Date().toLocaleDateString('pt-BR', { weekday: 'long', day: 'numeric', month: 'long' })
   const nome = user?.user_metadata?.nome
 
@@ -113,7 +137,7 @@ export default function Hoje() {
           {deHoje === undefined ? (
             <Carregando />
           ) : deHoje.length === 0 ? (
-            <p className="text-sm text-muted">Nada pra hoje 🎉</p>
+            <p className="text-sm text-muted">Dia livre. Quer planejar um passo pequeno?</p>
           ) : (
             <ul className="space-y-1">
               <AnimatePresence initial={false}>
@@ -127,6 +151,12 @@ export default function Hoje() {
                     >
                       <Check size={12} className="text-success opacity-0 group-hover:opacity-100" />
                     </motion.button>
+                    {corDaMateria[t.materia_id] && (
+                      <span
+                        className="h-2 w-2 shrink-0 rounded-full"
+                        style={{ backgroundColor: corDaMateria[t.materia_id] }}
+                      />
+                    )}
                     <span className="min-w-0 flex-1 truncate text-sm">{t.titulo}</span>
                     <span className={`shrink-0 text-xs ${diasAte(t.prazo) < 0 ? 'text-danger' : 'text-warning'}`}>
                       {textoPrazo(t.prazo)}
@@ -136,13 +166,27 @@ export default function Hoje() {
               </AnimatePresence>
             </ul>
           )}
+          <form onSubmit={adicionarHoje} className="mt-3">
+            <input
+              value={novaTarefa}
+              onChange={(e) => setNovaTarefa(e.target.value)}
+              placeholder="+ Tarefa para hoje (Enter)"
+              aria-label="Nova tarefa para hoje"
+              className="w-full rounded-xl border border-line bg-bg px-3 py-2 text-sm outline-none placeholder:text-muted focus:border-primary"
+            />
+          </form>
         </Cartao>
 
         <Cartao titulo="Próximos prazos" Icone={CalendarClock} cor="text-warning bg-warning/12" link="/calendario">
           {proximos === null ? (
             <Carregando />
           ) : proximos.length === 0 ? (
-            <p className="text-sm text-muted">Nada nas próximas 2 semanas</p>
+            <div>
+              <p className="text-sm text-muted">Nada nas próximas 2 semanas.</p>
+              <Link to="/calendario" className="mt-2 inline-block text-sm font-medium text-primary">
+                Marcar prova ou entrega →
+              </Link>
+            </div>
           ) : (
             <ul className="space-y-1.5">
               {proximos.map((p) => (
@@ -150,7 +194,7 @@ export default function Hoje() {
                   <button onClick={() => navegar(p.ir)} className="flex w-full items-center gap-2 text-left text-sm">
                     <span>{p.emoji}</span>
                     <span className="min-w-0 flex-1 truncate">{p.titulo}</span>
-                    <span className="shrink-0 text-xs text-muted">{textoPrazo(p.dia)}</span>
+                    <span className="shrink-0 text-xs tabular-nums text-muted">{textoPrazo(p.dia)}</span>
                   </button>
                 </li>
               ))}
@@ -183,12 +227,18 @@ export default function Hoje() {
             <Carregando />
           ) : (
             <div>
-              <p className="text-2xl font-semibold">
+              <p className="text-4xl font-semibold tracking-tight tabular-nums">
                 {estudo.seq} {estudo.seq === 1 ? 'dia' : 'dias'} 🔥
               </p>
               <p className="text-sm text-muted">
                 {estudo.hoje ? `Hoje: ${formatarMinutos(estudo.hoje)} de foco` : 'Ainda sem foco hoje'}
               </p>
+              <Link
+                to="/foco"
+                className="mt-3 mr-2 inline-block rounded-lg bg-primary px-3 py-1.5 text-xs font-medium text-on-primary"
+              >
+                Começar foco
+              </Link>
               {revisar > 0 && (
                 <Link
                   to="/flashcards"
