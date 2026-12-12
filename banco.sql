@@ -61,6 +61,9 @@ create table if not exists public.eventos (
   criado_em   timestamptz not null default now()
 );
 
+-- Marcação do calendário: vazio = sem marcar, true = feito, false = não feito
+alter table public.eventos add column if not exists concluido boolean;
+
 -- SESSÕES DE ESTUDO (cada Pomodoro terminado vira uma linha)
 create table if not exists public.sessoes_estudo (
   id           uuid primary key default gen_random_uuid(),

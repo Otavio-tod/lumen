@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { AnimatePresence, motion } from 'motion/react'
 import { ChevronLeft, ChevronRight, Plus, CheckSquare } from 'lucide-react'
-import { listarEventos, criarEvento, atualizarEvento, excluirEvento, listarTarefas, listarMaterias } from '../lib/dados'
+import { listarEventos, criarEvento, atualizarEvento, excluirEvento, listarTarefas, atualizarTarefa, listarMaterias } from '../lib/dados'
 import { TIPOS_EVENTO, chaveDia, hojeISO, somarDias } from '../lib/formato'
 import { useToast } from '../context/ToastContext'
 import { Segmentado } from '../components/Formulario'
@@ -42,7 +42,7 @@ export default function Calendario() {
   useEffect(() => {
     Promise.all([listarTarefas(), listarMaterias()])
       .then(([t, m]) => {
-        setTarefas(t.filter((x) => x.prazo && x.status !== 'feito'))
+        setTarefas(t.filter((x) => x.prazo))
         setMaterias(m)
       })
       .catch(() => {})
@@ -66,12 +66,19 @@ export default function Calendario() {
     for (const e of eventos) {
       por(chaveDia(e.inicio)).push({
         ...e,
+        dia: chaveDia(e.inicio),
         tipoItem: 'evento',
         cor: materiaPorId[e.materia_id]?.cor || TIPOS_EVENTO[e.tipo].cor,
       })
     }
     for (const t of tarefas) {
-      por(t.prazo).push({ ...t, tipoItem: 'tarefa', cor: materiaPorId[t.materia_id]?.cor || '#98989D' })
+      por(t.prazo).push({
+        ...t,
+        dia: t.prazo,
+        tipoItem: 'tarefa',
+        concluido: t.status === 'feito' ? true : null,
+        cor: materiaPorId[t.materia_id]?.cor || '#98989D',
+      })
     }
     return mapa
   }, [eventos, tarefas, materiaPorId])
@@ -124,6 +131,24 @@ export default function Calendario() {
       await excluirEvento(ev.id)
     } catch {
       avisar('Não consegui excluir', 'erro')
+    }
+  }
+
+  // Marca como feito (true) ou não feito (false). Clicar de novo desmarca (null).
+  async function marcar(item, valor) {
+    const novo = item.concluido === valor ? null : valor
+    const trocar = (lista, mudancas) => lista.map((x) => (x.id === item.id ? { ...x, ...mudancas } : x))
+    try {
+      if (item.tipoItem === 'tarefa') {
+        const status = novo ? 'feito' : 'a_fazer'
+        await atualizarTarefa(item.id, { status })
+        setTarefas((l) => trocar(l, { status }))
+      } else {
+        await atualizarEvento(item.id, { concluido: novo })
+        setEventos((l) => trocar(l, { concluido: novo }))
+      }
+    } catch {
+      avisar('Não consegui salvar a marcação', 'erro')
     }
   }
 
@@ -252,7 +277,14 @@ export default function Calendario() {
             </p>
           ) : (
             itensDoDia.map((it) => (
-              <LinhaItem key={it.id} item={it} materia={materiaPorId[it.materia_id]} onAbrir={abrirItem} />
+              <LinhaItem
+                key={it.id}
+                item={it}
+                materia={materiaPorId[it.materia_id]}
+                passou={it.dia < hoje}
+                onAbrir={abrirItem}
+                onMarcar={marcar}
+              />
             ))
           )}
         </div>
@@ -311,33 +343,61 @@ function ChipItem({ item, onAbrir }) {
       style={{ backgroundColor: item.cor + '30' }}
       title={item.titulo}
     >
-      {item.tipoItem === 'tarefa' ? '☐ ' : TIPOS_EVENTO[item.tipo].emoji + ' '}
+      {item.concluido === true && '✅ '}
+      {item.concluido === false && '❌ '}
+      {item.tipoItem === 'tarefa' ? (item.concluido ? '' : '☐ ') : TIPOS_EVENTO[item.tipo].emoji + ' '}
       {item.titulo}
     </button>
   )
 }
 
-function LinhaItem({ item, materia, onAbrir }) {
+function LinhaItem({ item, materia, passou, onAbrir, onMarcar }) {
   const evento = item.tipoItem === 'evento'
+  // Os botões aparecem quando a data já passou (ou se o item já foi marcado)
+  const podeMarcar = passou || item.concluido === true || item.concluido === false
+  const classeBotao = (ativo, corAtiva) =>
+    `rounded-lg border px-2.5 py-1 text-xs font-medium ${ativo ? corAtiva : 'border-line text-muted hover:bg-line/60'}`
+
   return (
-    <motion.button
+    <motion.div
       initial={{ opacity: 0, y: 6 }}
       animate={{ opacity: 1, y: 0 }}
-      onClick={() => onAbrir(item)}
-      className="flex w-full items-center gap-3 rounded-xl border border-line bg-card px-3 py-2.5 text-left hover:border-muted/40"
+      className="flex w-full flex-wrap items-center gap-2 rounded-xl border border-line bg-card px-3 py-2.5 hover:border-muted/40"
     >
-      <span className="h-8 w-1 shrink-0 rounded-full" style={{ backgroundColor: item.cor }} />
-      <span className="text-lg">
-        {evento ? TIPOS_EVENTO[item.tipo].emoji : <CheckSquare size={18} className="text-muted" />}
-      </span>
-      <span className="min-w-0 flex-1">
-        <span className="block truncate text-sm font-medium">{item.titulo}</span>
-        <span className="block truncate text-xs text-muted">
-          {evento ? TIPOS_EVENTO[item.tipo].nome : 'Prazo de tarefa'}
-          {evento && !item.dia_inteiro && ` · ${new Date(item.inicio).toTimeString().slice(0, 5)}`}
-          {materia && ` · ${materia.emoji} ${materia.nome}`}
+      <button onClick={() => onAbrir(item)} className="flex min-w-0 flex-1 items-center gap-3 text-left">
+        <span className="h-8 w-1 shrink-0 rounded-full" style={{ backgroundColor: item.cor }} />
+        <span className="text-lg">
+          {evento ? TIPOS_EVENTO[item.tipo].emoji : <CheckSquare size={18} className="text-muted" />}
         </span>
-      </span>
-    </motion.button>
+        <span className="min-w-0 flex-1">
+          <span className="block truncate text-sm font-medium">{item.titulo}</span>
+          <span className="block truncate text-xs text-muted">
+            {evento ? TIPOS_EVENTO[item.tipo].nome : 'Prazo de tarefa'}
+            {evento && !item.dia_inteiro && ` · ${new Date(item.inicio).toTimeString().slice(0, 5)}`}
+            {materia && ` · ${materia.emoji} ${materia.nome}`}
+          </span>
+        </span>
+      </button>
+      {podeMarcar && (
+        <span className="ml-auto flex gap-1.5">
+          <button
+            onClick={() => onMarcar(item, true)}
+            aria-pressed={item.concluido === true}
+            className={classeBotao(item.concluido === true, 'border-success text-success')}
+          >
+            ✓ Feito
+          </button>
+          {evento && (
+            <button
+              onClick={() => onMarcar(item, false)}
+              aria-pressed={item.concluido === false}
+              className={classeBotao(item.concluido === false, 'border-danger text-danger')}
+            >
+              ✕ Não feito
+            </button>
+          )}
+        </span>
+      )}
+    </motion.div>
   )
 }
