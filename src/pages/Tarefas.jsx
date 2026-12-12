@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { motion } from 'motion/react'
+import { useNavigate } from 'react-router-dom'
 import {
   DndContext,
   DragOverlay,
@@ -19,10 +20,12 @@ import {
   verticalListSortingStrategy,
 } from '@dnd-kit/sortable'
 import { CSS } from '@dnd-kit/utilities'
-import { Plus, Flag, CalendarDays } from 'lucide-react'
+import { Plus, Flag, CalendarDays, Check, Play } from 'lucide-react'
 import { listarTarefas, criarTarefa, atualizarTarefa, excluirTarefa, listarMaterias } from '../lib/dados'
 import { PRIORIDADES, diasAte, textoPrazo } from '../lib/formato'
 import { useToast } from '../context/ToastContext'
+import { usePomodoro } from '../context/PomodoroContext'
+import { ChipsMateria } from '../components/ChipsMateria'
 import { ModalTarefa } from '../components/ModalTarefa'
 import { Confirmar } from '../components/Modal'
 import { Skeleton } from '../components/Skeleton'
@@ -42,7 +45,10 @@ export default function Tarefas() {
   const [editando, setEditando] = useState(null) // null | {status} (nova) | tarefa
   const [arrastando, setArrastando] = useState(null)
   const [limparAberto, setLimparAberto] = useState(false)
+  const [filtro, setFiltro] = useState(null) // id da matéria (null = todas)
   const antesDoArraste = useRef(null)
+  const pomo = usePomodoro()
+  const navegar = useNavigate()
 
   useEffect(() => {
     Promise.all([listarTarefas(), listarMaterias()])
@@ -126,10 +132,31 @@ export default function Tarefas() {
     }
   }
 
+  // ---------- Ações rápidas do cartão ----------
+  function mover(t, status) {
+    const mudancas = { status, ordem: ultimaOrdem(status) + 1 }
+    const comoEstava = tarefas
+    setTarefas((l) => l.map((x) => (x.id === t.id ? { ...x, ...mudancas } : x)))
+    salvar(t.id, mudancas, comoEstava)
+  }
+
+  function concluir(t) {
+    mover(t, 'feito')
+    avisar('Tarefa concluída! 🎉', 'sucesso')
+  }
+
+  function focar(t) {
+    // Com um Pomodoro em andamento, não troca a matéria (senão o tempo iria pra matéria errada)
+    if (pomo.rodando || pomo.restanteMs < pomo.totalMs) avisar('Já tem um Pomodoro em andamento', 'info')
+    else pomo.escolherMateria(t.materia_id || null)
+    if (t.status === 'a_fazer') mover(t, 'fazendo')
+    navegar('/foco')
+  }
+
   // ---------- Criar / editar / excluir ----------
   async function criarRapido(status, titulo) {
     try {
-      const nova = await criarTarefa({ titulo, status, ordem: ultimaOrdem(status) + 1 })
+      const nova = await criarTarefa({ titulo, status, materia_id: filtro, ordem: ultimaOrdem(status) + 1 })
       setTarefas((l) => [...l, nova])
     } catch {
       avisar('Não consegui criar a tarefa', 'erro')
@@ -180,23 +207,29 @@ export default function Tarefas() {
   const feitas = tarefas?.filter((t) => t.status === 'feito').length ?? 0
   const pendentes = total - feitas
 
+  const visiveis = tarefas?.filter((t) => !filtro || t.materia_id === filtro) ?? []
+
   return (
     <div>
       <div className="flex items-center justify-between gap-3">
         <div>
           <h1 className="text-3xl font-semibold tracking-tight">Tarefas</h1>
-          <p className="text-sm text-muted">
+          <p className="text-sm tabular-nums text-muted">
             {feitas} feitas · {pendentes} pendentes
           </p>
         </div>
         <motion.button
           whileTap={{ scale: 0.96 }}
-          onClick={() => setEditando({ status: 'a_fazer' })}
+          onClick={() => setEditando({ status: 'a_fazer', materia_id: filtro })}
           className="flex items-center gap-1.5 rounded-xl bg-primary px-3.5 py-2 text-sm font-medium text-on-primary"
         >
           <Plus size={17} /> Nova tarefa
         </motion.button>
       </div>
+
+      {materias.length > 0 && (
+        <ChipsMateria materias={materias} valor={filtro} onMudar={setFiltro} rotuloVazio="Todas" className="mt-4" />
+      )}
 
       {tarefas === null ? (
         <div className="mt-6 grid gap-4 md:grid-cols-3">
@@ -222,11 +255,13 @@ export default function Tarefas() {
               <Coluna
                 key={col.id}
                 coluna={col}
-                tarefas={tarefas.filter((t) => t.status === col.id).sort(porOrdem)}
+                tarefas={visiveis.filter((t) => t.status === col.id).sort(porOrdem)}
                 materiaPorId={materiaPorId}
                 onAbrir={setEditando}
                 onCriar={(titulo) => criarRapido(col.id, titulo)}
-                onLimpar={() => setLimparAberto(true)}
+                onLimpar={filtro ? null : () => setLimparAberto(true)}
+                onConcluir={concluir}
+                onFocar={focar}
               />
             ))}
           </div>
@@ -258,7 +293,13 @@ export default function Tarefas() {
   )
 }
 
-function Coluna({ coluna, tarefas, materiaPorId, onAbrir, onCriar, onLimpar }) {
+const VAZIO = {
+  a_fazer: 'Escreva o próximo passo no campo abaixo.',
+  fazendo: 'Arraste pra cá o que está estudando, ou use ▶ num cartão.',
+  feito: 'Marque ✓ num cartão pra ele vir pra cá.',
+}
+
+function Coluna({ coluna, tarefas, materiaPorId, onAbrir, onCriar, onLimpar, onConcluir, onFocar }) {
   const { setNodeRef, isOver } = useDroppable({ id: coluna.id })
   const [texto, setTexto] = useState('')
 
@@ -270,8 +311,8 @@ function Coluna({ coluna, tarefas, materiaPorId, onAbrir, onCriar, onLimpar }) {
       <header className="flex items-center gap-2 px-2 py-1.5">
         <span className={`h-2.5 w-2.5 rounded-full ${coluna.cor}`} />
         <h2 className="text-sm font-semibold">{coluna.nome}</h2>
-        <span className="text-xs text-muted">{tarefas.length}</span>
-        {coluna.id === 'feito' && tarefas.length > 0 && (
+        <span className="text-xs tabular-nums text-muted">{tarefas.length}</span>
+        {coluna.id === 'feito' && onLimpar && tarefas.length > 0 && (
           <button onClick={onLimpar} className="ml-auto text-xs font-medium text-muted hover:text-danger">
             Limpar
           </button>
@@ -281,8 +322,16 @@ function Coluna({ coluna, tarefas, materiaPorId, onAbrir, onCriar, onLimpar }) {
       <SortableContext items={tarefas.map((t) => t.id)} strategy={verticalListSortingStrategy}>
         <div className="flex min-h-16 flex-1 flex-col gap-2 p-1">
           {tarefas.map((t) => (
-            <CartaoArrastavel key={t.id} t={t} materia={materiaPorId[t.materia_id]} onAbrir={onAbrir} />
+            <CartaoArrastavel
+              key={t.id}
+              t={t}
+              materia={materiaPorId[t.materia_id]}
+              onAbrir={onAbrir}
+              onConcluir={onConcluir}
+              onFocar={onFocar}
+            />
           ))}
+          {tarefas.length === 0 && <p className="px-2 py-3 text-xs text-muted">{VAZIO[coluna.id]}</p>}
         </div>
       </SortableContext>
 
@@ -305,7 +354,7 @@ function Coluna({ coluna, tarefas, materiaPorId, onAbrir, onCriar, onLimpar }) {
   )
 }
 
-function CartaoArrastavel({ t, materia, onAbrir }) {
+function CartaoArrastavel({ t, materia, onAbrir, onConcluir, onFocar }) {
   const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({ id: t.id })
   return (
     <div
@@ -316,12 +365,16 @@ function CartaoArrastavel({ t, materia, onAbrir }) {
       onClick={() => onAbrir(t)}
       className={`touch-manipulation ${isDragging ? 'opacity-40' : ''}`}
     >
-      <Cartao t={t} materia={materia} />
+      <Cartao t={t} materia={materia} onConcluir={onConcluir} onFocar={onFocar} />
     </div>
   )
 }
 
-function Cartao({ t, materia, flutuando }) {
+// Impede que o clique no botão abra o modal ou comece a arrastar o cartão
+const parar = (e) => e.stopPropagation()
+const semArrastar = { onClick: parar, onMouseDown: parar, onTouchStart: parar, onKeyDown: parar }
+
+function Cartao({ t, materia, flutuando, onConcluir, onFocar }) {
   const feito = t.status === 'feito'
   const dias = t.prazo ? diasAte(t.prazo) : null
   const corPrazo = feito ? 'text-muted' : dias < 0 ? 'text-danger' : dias === 0 ? 'text-warning' : 'text-muted'
@@ -350,6 +403,22 @@ function Cartao({ t, materia, flutuando }) {
           </span>
         )}
       </div>
+      {!feito && onConcluir && (
+        <div className="mt-2 flex w-fit gap-1" {...semArrastar}>
+          <button
+            onClick={() => onFocar(t)}
+            className="flex items-center gap-1 rounded-lg bg-primary/12 px-2.5 py-1.5 text-xs font-medium text-primary"
+          >
+            <Play size={12} /> Focar
+          </button>
+          <button
+            onClick={() => onConcluir(t)}
+            className="flex items-center gap-1 rounded-lg px-2.5 py-1.5 text-xs font-medium text-muted hover:bg-success/12 hover:text-success"
+          >
+            <Check size={12} /> Concluir
+          </button>
+        </div>
+      )}
     </div>
   )
 }

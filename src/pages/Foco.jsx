@@ -1,15 +1,24 @@
 import { useEffect, useMemo, useState } from 'react'
 import { motion } from 'motion/react'
-import { Play, Pause, Square, Flame, Clock, CalendarDays } from 'lucide-react'
+import { Link } from 'react-router-dom'
+import { Play, Pause, Square, Flame, Clock, CalendarDays, Check } from 'lucide-react'
 import { usePomodoro, formatarRelogio } from '../context/PomodoroContext'
-import { listarSessoes, listarMaterias } from '../lib/dados'
+import { listarSessoes, listarMaterias, listarTarefas, atualizarTarefa } from '../lib/dados'
 import { minutosPorDia, sequencia, formatarMinutos } from '../lib/estudo'
 import { hojeISO, somarDias, chaveDia } from '../lib/formato'
+import { useToast } from '../context/ToastContext'
 import { Skeleton } from '../components/Skeleton'
+import { ChipsMateria } from '../components/ChipsMateria'
 
 const SEMANAS = 18
 const R = 110
 const VOLTA = 2 * Math.PI * R
+const DURACOES = [
+  [25, 5],
+  [50, 10],
+  [15, 3],
+  [45, 15],
+]
 
 export default function Foco() {
   const pomo = usePomodoro()
@@ -73,7 +82,7 @@ export default function Foco() {
           <motion.button
             whileTap={{ scale: 0.92 }}
             onClick={pomo.rodando ? pomo.pausar : pomo.iniciar}
-            className="flex items-center gap-2 rounded-2xl px-6 py-3 font-medium text-white"
+            className="flex items-center gap-2 rounded-2xl px-6 py-3 font-medium text-on-primary"
             style={{ backgroundColor: corFase }}
           >
             {pomo.rodando ? <Pause size={18} /> : <Play size={18} />}
@@ -93,36 +102,91 @@ export default function Foco() {
           )}
         </div>
 
-        <div className="mt-6 grid w-full max-w-md gap-3 sm:grid-cols-2">
-          <select
-            value={pomo.materia_id || ''}
-            onChange={(e) => pomo.escolherMateria(e.target.value || null)}
-            className="rounded-xl border border-line bg-bg px-3 py-2 text-sm"
-            aria-label="Matéria estudada"
-          >
-            <option value="">Estudando: sem matéria</option>
-            {materias.map((m) => (
-              <option key={m.id} value={m.id}>
-                Estudando: {m.emoji} {m.nome}
-              </option>
-            ))}
-          </select>
-          <select
-            value={`${pomo.focoMin}/${pomo.pausaMin}`}
-            onChange={(e) => pomo.configurar(...e.target.value.split('/').map(Number))}
-            disabled={pomo.rodando}
-            className="rounded-xl border border-line bg-bg px-3 py-2 text-sm disabled:opacity-50"
-            aria-label="Duração"
-          >
-            <option value="25/5">25 min foco · 5 pausa</option>
-            <option value="50/10">50 min foco · 10 pausa</option>
-            <option value="15/3">15 min foco · 3 pausa</option>
-            <option value="45/15">45 min foco · 15 pausa</option>
-          </select>
+        <ChipsMateria
+          materias={materias}
+          valor={pomo.materia_id}
+          onMudar={pomo.escolherMateria}
+          rotuloVazio="Sem matéria"
+          className="mt-6 max-w-md justify-center"
+        />
+        <div className="mt-3 flex flex-wrap justify-center gap-1 rounded-xl bg-bg p-1" role="group" aria-label="Duração">
+          {DURACOES.map(([foco, pausa]) => (
+            <button
+              key={foco}
+              disabled={pomo.rodando}
+              aria-pressed={pomo.focoMin === foco}
+              onClick={() => pomo.configurar(foco, pausa)}
+              title={`${foco} min de foco, ${pausa} de pausa`}
+              className={`rounded-lg px-3 py-1.5 text-xs font-medium tabular-nums disabled:opacity-50 ${
+                pomo.focoMin === foco ? 'sombra bg-card text-fg' : 'text-muted'
+              }`}
+            >
+              {foco}/{pausa}
+            </button>
+          ))}
         </div>
       </div>
 
+      <TarefasDoFoco materiaId={pomo.materia_id} />
+
       <Estatisticas sessoes={sessoes} materias={materias} />
+    </div>
+  )
+}
+
+// Tarefas pendentes da matéria escolhida (sem matéria: as que estão em "Fazendo")
+function TarefasDoFoco({ materiaId }) {
+  const avisar = useToast()
+  const [tarefas, setTarefas] = useState(null)
+
+  useEffect(() => {
+    listarTarefas()
+      .then(setTarefas)
+      .catch(() => setTarefas([]))
+  }, [])
+
+  async function concluir(t) {
+    setTarefas((l) => l.map((x) => (x.id === t.id ? { ...x, status: 'feito' } : x)))
+    try {
+      await atualizarTarefa(t.id, { status: 'feito', ordem: Date.now() / 1000 })
+      avisar('Tarefa concluída! 🎉', 'sucesso')
+    } catch {
+      setTarefas((l) => l.map((x) => (x.id === t.id ? t : x)))
+      avisar('Não consegui salvar', 'erro')
+    }
+  }
+
+  if (!tarefas) return null
+  const lista = tarefas.filter(
+    (t) => t.status !== 'feito' && (materiaId ? t.materia_id === materiaId : t.status === 'fazendo'),
+  )
+
+  return (
+    <div className="sombra mt-4 rounded-2xl border border-line bg-card p-5">
+      <div className="flex items-center justify-between gap-3">
+        <h2 className="font-medium">{materiaId ? 'Pendentes desta matéria' : 'Em andamento'}</h2>
+        <Link to="/tarefas" className="text-sm font-medium text-primary">
+          Ver tarefas →
+        </Link>
+      </div>
+      {lista.length === 0 ? (
+        <p className="mt-3 text-sm text-muted">Nada pendente aqui. Crie uma tarefa pra saber o que estudar.</p>
+      ) : (
+        <ul className="mt-3 space-y-2">
+          {lista.slice(0, 4).map((t) => (
+            <li key={t.id} className="flex items-center gap-2.5 text-sm">
+              <button
+                onClick={() => concluir(t)}
+                className="group flex h-5 w-5 shrink-0 items-center justify-center rounded-full border-2 border-muted/50 hover:border-success"
+                aria-label={'Concluir ' + t.titulo}
+              >
+                <Check size={12} className="text-success opacity-0 group-hover:opacity-100" />
+              </button>
+              <span className="min-w-0 flex-1 truncate">{t.titulo}</span>
+            </li>
+          ))}
+        </ul>
+      )}
     </div>
   )
 }
@@ -183,14 +247,16 @@ function Estatisticas({ sessoes, materias }) {
       <div className="sombra rounded-2xl border border-line bg-card p-5">
         <h2 className="font-medium">Horas por matéria (esta semana)</h2>
         {dados.barras.length === 0 ? (
-          <p className="mt-3 text-sm text-muted">Termine um Pomodoro pra ver aqui.</p>
+          <p className="mt-3 text-sm text-muted">
+            Nenhum foco nesta semana ainda. Escolha uma matéria acima e aperte Começar.
+          </p>
         ) : (
           <div className="mt-4 space-y-3">
             {dados.barras.map((b, i) => (
               <div key={b.id}>
                 <div className="mb-1 flex justify-between text-sm">
                   <span>{b.materia ? `${b.materia.emoji} ${b.materia.nome}` : 'Sem matéria'}</span>
-                  <span className="text-muted">{formatarMinutos(b.min)}</span>
+                  <span className="tabular-nums text-muted">{formatarMinutos(b.min)}</span>
                 </div>
                 <div className="h-2.5 overflow-hidden rounded-full bg-line/70">
                   <motion.div
@@ -239,8 +305,8 @@ function Estatisticas({ sessoes, materias }) {
 function Numero({ Icone, rotulo, valor, destaque }) {
   return (
     <div className="sombra rounded-2xl border border-line bg-card p-4">
-      <Icone size={17} className={destaque ? 'text-danger' : 'text-muted'} />
-      <p className="mt-2 text-lg font-semibold sm:text-xl">{valor}</p>
+      <Icone size={17} className={destaque ? 'text-accent' : 'text-muted'} />
+      <p className="mt-2 text-lg font-semibold tabular-nums sm:text-xl">{valor}</p>
       <p className="text-xs text-muted">{rotulo}</p>
     </div>
   )
