@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom'
 import { AnimatePresence, motion } from 'motion/react'
 import { Plus, Pencil, Trash2 } from 'lucide-react'
 import { listarMaterias, criarMateria, atualizarMateria, excluirMateria, contarNotasPorMateria, listarTarefas, criarTarefa } from '../lib/dados'
+import { usePomodoro } from '../context/PomodoroContext'
 import { CORES_MATERIA } from '../lib/formato'
 import { useToast } from '../context/ToastContext'
 import { ModalMateria } from '../components/ModalMateria'
@@ -21,6 +22,7 @@ const SUGESTOES = [
 export default function Materias() {
   const avisar = useToast()
   const navegar = useNavigate()
+  const pomo = usePomodoro()
   const [materias, setMaterias] = useGuardado('materias', null) // null = carregando
   const [contagem, setContagem] = useGuardado('contagem', {})
   const [editando, setEditando] = useState(null) // null = fechado, {} = nova, {...} = editar
@@ -78,6 +80,8 @@ export default function Materias() {
     setMaterias((lista) => lista.filter((m) => m.id !== alvo.id))
     try {
       await excluirMateria(alvo.id)
+      if (pomo.materia_id === alvo.id) pomo.escolherMateria(null)
+      
       avisar('Matéria excluída', 'info')
     } catch {
       setMaterias(antes) // deu erro: volta como estava
