@@ -283,7 +283,7 @@ function Estatisticas({ sessoes, materias }) {
                 {semana.map((dia) => (
                   <div
                     key={dia}
-                    className={`h-3.5 w-3.5 rounded-[4px] ${dia > hoje ? 'opacity-0' : nivel(dados.porDia[dia])}`}
+                    className={`h-3.5 w-3.5 rounded-sm ${dia > hoje ? 'opacity-0' : nivel(dados.porDia[dia])}`}
                     title={`${new Date(dia + 'T12:00').toLocaleDateString('pt-BR', { day: 'numeric', month: 'short' })}: ${formatarMinutos(dados.porDia[dia] || 0)}`}
                   />
                 ))}
