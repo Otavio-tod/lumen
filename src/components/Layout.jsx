@@ -85,8 +85,15 @@ export default function Layout() {
             <div className="relative mx-auto max-w-6xl">
               {/* Suspense por fora: a página atual continua na tela enquanto a próxima baixa */}
               <Suspense fallback={<SkeletonPagina />}>
-                {/* Sem animação na troca de aba: a página aparece inteira, de uma vez */}
-                <div key={secao}>{pagina}</div>
+                {/* Só movimento, sem transparência: opacity 0 fazia a tela piscar */}
+                <motion.div
+                  key={secao}
+                  initial={{ y: 10 }}
+                  animate={{ y: 0 }}
+                  transition={{ duration: 0.2, ease: 'easeOut' }}
+                >
+                  {pagina}
+                </motion.div>
               </Suspense>
             </div>
           </main>
