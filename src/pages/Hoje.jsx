@@ -18,7 +18,7 @@ import { minutosPorDia, sequencia, formatarMinutos } from '../lib/estudo'
 import { tempoRelativo, textoPrazo, diasAte, hojeISO, somarDias, chaveDia, TIPOS_EVENTO } from '../lib/formato'
 import { Skeleton } from '../components/Skeleton'
 import { usePomodoro } from '../context/PomodoroContext'
-import { ProximoPasso, PrimeirosPassos, EstanteMaterias, SemanaDeLuz} from '../components/PainelInicio'
+import { ProximoPasso, PrimeirosPassos, EstanteMaterias, SemanaDeLuz, MetaSemanal} from '../components/PainelInicio'
 import { useGuardado } from '../lib/guardado'
 
 function saudacao() {
@@ -289,6 +289,7 @@ export default function Hoje() {
                 {estudo.hoje ? `Hoje: ${formatarMinutos(estudo.hoje)} de foco` : 'Ainda sem foco hoje'}
               </p>
               <SemanaDeLuz porDia={estudo.porDia} />
+              <MetaSemanal porDia={estudo.porDia} />
               <Link
                 to="/foco"
                 className="mt-3 mr-2 inline-block rounded-lg bg-primary px-3 py-1.5 text-xs font-medium text-on-primary"

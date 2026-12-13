@@ -1,8 +1,10 @@
+import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { motion } from 'motion/react'
 import { ArrowRight, Check, Play, Plus } from 'lucide-react'
 import { formatarMinutos } from '../lib/estudo'
 import { hojeISO, somarDias } from '../lib/formato'
+import { ler, salvar } from '../lib/armazenamento'
 
 // Destaque do topo: uma única sugestão do que fazer agora (âmbar)
 export function ProximoPasso({ passo }) {
@@ -28,7 +30,7 @@ export function ProximoPasso({ passo }) {
       />
       <div className="relative">
         <p className="text-xs font-semibold text-warning">Seu próximo passo</p>
-        <h2 className="mt-1 text-2xl font-semibold tracking-tight break-words">{passo.titulo}</h2>
+        <h2 className="mt-1 text-2xl font-semibold tracking-tight  wrap-break-word">{passo.titulo}</h2>
         <p className="mt-1 text-sm text-muted">{passo.texto}</p>
         {passo.para ? (
           <Link to={passo.para} className={classe}>
@@ -143,6 +145,45 @@ export function SemanaDeLuz({ porDia }) {
           </div>
         )
       })}
+    </div>
+  )
+}// Meta da semana (de segunda até hoje)
+export function MetaSemanal({ porDia }) {
+  const [horas, setHoras] = useState(() => Number(ler('lumen:meta-semanal', '5')) || 5)
+
+  const hoje = hojeISO()
+  // getDay(): domingo = 0. Esta conta faz segunda = 0 e domingo = 6
+  const diasDesdeSegunda = (new Date(hoje + 'T12:00').getDay() + 6) % 7
+  let minutos = 0
+  for (let i = 0; i <= diasDesdeSegunda; i++) {
+    minutos += porDia[somarDias(hoje, -i)] || 0
+  }
+  const porcento = Math.min(100, Math.round((minutos / (horas * 60)) * 100))
+
+  function mudarMeta(e) {
+    setHoras(Number(e.target.value))
+    salvar('lumen:meta-semanal', e.target.value)
+  }
+
+  return (
+    <div className="mt-4">
+      <div className="flex items-center justify-between gap-2 text-sm">
+        <span className="text-muted">{formatarMinutos(minutos)} nesta semana</span>
+        <label className="text-muted">
+          Meta:{' '}
+          <select value={horas} onChange={mudarMeta} className="rounded-lg border border-line bg-bg px-1 py-0.5 text-fg">
+            {[2, 3, 5, 7, 10, 15, 20].map((h) => (
+              <option key={h} value={h}>{h}h</option>
+            ))}
+          </select>
+        </label>
+      </div>
+      <div className="mt-2 h-2 overflow-hidden rounded-full bg-line">
+        <div className="h-full rounded-full bg-accent transition-all" style={{ width: `${porcento}%` }} />
+      </div>
+      <p className="mt-1 text-xs text-muted">
+        {porcento >= 100 ? 'Meta da semana batida! 🎉' : `${porcento}% da meta`}
+      </p>
     </div>
   )
 }
