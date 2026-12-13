@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { AnimatePresence, motion } from 'motion/react'
-import { CheckSquare, CalendarClock, NotebookPen, Flame, ChevronRight, Check } from 'lucide-react'
+import { CheckSquare, CalendarClock, NotebookPen, Flame, ChevronRight, Check} from 'lucide-react'
 import { useAuth } from '../context/AuthContext'
 import { useToast } from '../context/ToastContext'
 import {
@@ -18,7 +18,7 @@ import { minutosPorDia, sequencia, formatarMinutos } from '../lib/estudo'
 import { tempoRelativo, textoPrazo, diasAte, hojeISO, somarDias, chaveDia, TIPOS_EVENTO } from '../lib/formato'
 import { Skeleton } from '../components/Skeleton'
 import { usePomodoro } from '../context/PomodoroContext'
-import { ProximoPasso, PrimeirosPassos, EstanteMaterias, SemanaDeLuz } from '../components/PainelInicio'
+import { ProximoPasso, PrimeirosPassos, EstanteMaterias, SemanaDeLuz} from '../components/PainelInicio'
 import { useGuardado } from '../lib/guardado'
 
 function saudacao() {
@@ -143,15 +143,16 @@ export default function Hoje() {
     const pendente = tarefas.find((t) => t.status !== 'feito')
     const focarTarefa = (t, texto) => ({ titulo: t.titulo, texto, botao: 'Focar nisso', acao: () => focar(t.materia_id) })
     if (pomoAtivo) return { titulo: 'Seu foco está em andamento', texto: 'Volte para o relógio.', botao: 'Voltar ao foco', para: '/foco' }
-    if (urgente) return focarTarefa(urgente, `Prazo: ${textoPrazo(urgente.prazo)}`)
     if (revisar > 0)
       return {
-        titulo: `${revisar} ${revisar === 1 ? 'flashcard esperando' : 'flashcards esperando'}`,
-        texto: 'Revisar hoje ajuda a não esquecer.',
+        titulo: `${revisar} ${revisar === 1 ? 'flashcard para revisar' : 'flashcards para revisar'}`,
+        texto: 'Revisar agora fixa o que você estudou.',
         botao: 'Revisar agora',
         para: '/flashcards',
       }
-    if (andamento) return focarTarefa(andamento, 'Você já começou esta. Continue de onde parou.')
+    if (urgente) return focarTarefa(urgente, `Prazo ${textoPrazo(urgente.prazo)}.`)
+    if (andamento) return focarTarefa(andamento, 'Você já começou. Continue de onde parou.')
+    if (ultima) return { titulo: 'Continuar sua última nota', texto: `"${ultima.titulo || 'Sem título'}" — editada ${tempoRelativo(ultima.atualizado_em)}.`, botao: 'Abrir nota', para: `/notas/${ultima.id}` }
     if (materias.length === 0)
       return { titulo: 'O que você está estudando?', texto: 'Crie sua primeira matéria para organizar o resto.', botao: 'Criar matéria', para: '/materias' }
     if (pendente) return focarTarefa(pendente, 'Um bloco de foco já tira isso do papel.')

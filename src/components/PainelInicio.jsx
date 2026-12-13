@@ -4,10 +4,10 @@ import { ArrowRight, Check, Play, Plus } from 'lucide-react'
 import { formatarMinutos } from '../lib/estudo'
 import { hojeISO, somarDias } from '../lib/formato'
 
-// Destaque do topo: uma única sugestão do que fazer agora
+// Destaque do topo: uma única sugestão do que fazer agora (âmbar)
 export function ProximoPasso({ passo }) {
   const classe =
-    'mt-4 inline-flex items-center gap-2 rounded-xl bg-primary px-4 py-2.5 text-sm font-medium text-on-primary'
+    'mt-4 inline-flex items-center gap-2 rounded-xl bg-warning px-4 py-2.5 text-sm font-medium text-white'
   const conteudo = (
     <>
       {passo.botao} <ArrowRight size={16} />
@@ -18,16 +18,16 @@ export function ProximoPasso({ passo }) {
       key={passo.titulo}
       initial={false}
       animate={{ opacity: 1, y: 0 }}
-      className="sombra relative mt-6 overflow-hidden rounded-3xl border border-line bg-card p-6"
+      className="sombra relative mt-6 overflow-hidden rounded-3xl border border-warning/30 bg-card p-6"
     >
-      {/* A "luz" do Lumen */}
+      {/* A "luz" âmbar do Lumen */}
       <div
         aria-hidden
         className="pointer-events-none absolute -right-16 -top-24 h-64 w-64 rounded-full"
-        style={{ background: 'radial-gradient(closest-side, var(--accent), transparent)', opacity: 0.22 }}
+        style={{ background: 'radial-gradient(closest-side, var(--warning), transparent)', opacity: 0.18 }}
       />
       <div className="relative">
-        <p className="text-xs font-semibold text-accent">Seu próximo passo</p>
+        <p className="text-xs font-semibold text-warning">Seu próximo passo</p>
         <h2 className="mt-1 text-2xl font-semibold tracking-tight break-words">{passo.titulo}</h2>
         <p className="mt-1 text-sm text-muted">{passo.texto}</p>
         {passo.para ? (
