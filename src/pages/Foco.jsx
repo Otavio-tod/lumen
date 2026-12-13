@@ -114,7 +114,7 @@ export default function Foco() {
           {DURACOES.map(([foco, pausa]) => (
             <button
               key={foco}
-              disabled={pomo.rodando}
+              disabled={ativo}
               aria-pressed={pomo.focoMin === foco}
               onClick={() => pomo.configurar(foco, pausa)}
               title={`${foco} min de foco, ${pausa} de pausa`}
