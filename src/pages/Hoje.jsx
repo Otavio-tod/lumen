@@ -19,6 +19,7 @@ import { tempoRelativo, textoPrazo, diasAte, hojeISO, somarDias, chaveDia, TIPOS
 import { Skeleton } from '../components/Skeleton'
 import { usePomodoro } from '../context/PomodoroContext'
 import { ProximoPasso, PrimeirosPassos, EstanteMaterias, SemanaDeLuz } from '../components/PainelInicio'
+import { useGuardado } from '../lib/guardado'
 
 function saudacao() {
   const hora = new Date().getHours()
@@ -37,12 +38,12 @@ export default function Hoje() {
   const { user } = useAuth()
   const avisar = useToast()
   const navegar = useNavigate()
-  const [ultima, setUltima] = useState(undefined) // undefined = carregando
-  const [tarefas, setTarefas] = useState(null)
-  const [eventos, setEventos] = useState(null)
-  const [estudo, setEstudo] = useState(null)
-  const [revisar, setRevisar] = useState(0)
-  const [materias, setMaterias] = useState(null)
+  const [ultima, setUltima] = useGuardado('ultima', undefined) // undefined = carregando
+  const [tarefas, setTarefas] = useGuardado('tarefas', null)
+  const [eventos, setEventos] = useGuardado('hoje:eventos', null)
+  const [estudo, setEstudo] = useGuardado('hoje:estudo', null)
+  const [revisar, setRevisar] = useGuardado('hoje:revisar', 0)
+  const [materias, setMaterias] = useGuardado('materias', null)
   const pomo = usePomodoro()
   const [novaTarefa, setNovaTarefa] = useState('')
 
@@ -53,7 +54,7 @@ export default function Hoje() {
         const porDia = minutosPorDia(ss)
         setEstudo({ seq: sequencia(porDia), hoje: porDia[hoje] || 0, porDia })
       })
-      .catch(() => setEstudo({ seq: 0, hoje: 0, porDia: {} }))
+      .catch(() => setEstudo((v) => v ?? { seq: 0, hoje: 0, porDia: {} }))
     contarFlashcardsParaHoje(hoje)
       .then(setRevisar)
       .catch(() => {})
@@ -62,13 +63,13 @@ export default function Hoje() {
       .catch(() => {})
     ultimaNota()
       .then(setUltima)
-      .catch(() => setUltima(null))
+      .catch(() => setUltima((v) => v ?? null))
     listarTarefas()
       .then(setTarefas)
-      .catch(() => setTarefas([]))
+      .catch(() => setTarefas((v) => v ?? []))
     listarEventos(new Date(hoje + 'T00:00').toISOString(), new Date(somarDias(hoje, 15) + 'T00:00').toISOString())
       .then(setEventos)
-      .catch(() => setEventos([]))
+      .catch(() => setEventos((v) => v ?? []))
   }, [])
 
   // Atrasadas + de hoje
@@ -185,7 +186,7 @@ export default function Hoje() {
         <Skeleton className="mt-6 h-40" />
       )}
 
-      <motion.div variants={lista} initial="escondido" animate="mostrar" className="mt-6 grid gap-4 sm:grid-cols-2">
+      <motion.div variants={lista} initial={false} animate="mostrar" className="mt-6 grid gap-4 sm:grid-cols-2">
         <Cartao titulo="Tarefas de hoje" Icone={CheckSquare} cor="text-primary bg-primary/12" link="/tarefas">
           {deHoje === undefined ? (
             <Carregando />

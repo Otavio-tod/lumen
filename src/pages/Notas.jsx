@@ -15,6 +15,7 @@ import { useToast } from '../context/ToastContext'
 import { useBusca } from '../context/BuscaContext'
 import { Confirmar } from '../components/Modal'
 import { Skeleton } from '../components/Skeleton'
+import { useGuardado } from '../lib/guardado'
 
 // O editor é pesado: só baixa quando você abre uma nota (a lista aparece na hora)
 const PainelNota = lazy(() => import('../components/PainelNota'))
@@ -34,8 +35,8 @@ export default function Notas() {
   const avisar = useToast()
   const abrirBusca = useBusca()
 
-  const [notas, setNotas] = useState(null) // null = carregando
-  const [materias, setMaterias] = useState([])
+  const [notas, setNotas] = useGuardado('notas', null) // null = carregando
+  const [materias, setMaterias] = useGuardado('materias', [])
   const [vista, setVista] = useState('todas')
   const [filtroTexto, setFiltroTexto] = useState('')
   const [tagFiltro, setTagFiltro] = useState('')
@@ -52,7 +53,7 @@ export default function Notas() {
         setMaterias(m)
       })
       .catch(() => {
-        setNotas([])
+        setNotas((v) => v ?? [])
         avisar('Não consegui carregar as notas', 'erro')
       })
   }, [avisar])

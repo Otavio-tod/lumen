@@ -8,6 +8,7 @@ import { useToast } from '../context/ToastContext'
 import { ModalFlashcard } from '../components/ModalFlashcard'
 import { Skeleton } from '../components/Skeleton'
 import { ChipsMateria } from '../components/ChipsMateria'
+import { useGuardado } from '../lib/guardado'
 
 const RESPOSTAS = [
   ['errei', 'Errei', 'bg-danger/12 text-danger'],
@@ -17,8 +18,8 @@ const RESPOSTAS = [
 
 export default function Flashcards() {
   const avisar = useToast()
-  const [cards, setCards] = useState(null)
-  const [materias, setMaterias] = useState([])
+  const [cards, setCards] = useGuardado('cards', null)
+  const [materias, setMaterias] = useGuardado('materias', [])
   const [editando, setEditando] = useState(null)
   const [revisando, setRevisando] = useState(false)
   const [fila, setFila] = useState([])
@@ -34,7 +35,7 @@ export default function Flashcards() {
         setMaterias(m)
       })
       .catch(() => {
-        setCards([])
+        setCards((v) => v ?? [])
         avisar('Não consegui carregar os cartões', 'erro')
       })
   }, [avisar])

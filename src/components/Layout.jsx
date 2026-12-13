@@ -1,4 +1,4 @@
-import { Suspense, useState } from 'react'
+import { Suspense, useEffect, useState } from 'react'
 import { useLocation, useOutlet } from 'react-router-dom'
 import { AnimatePresence, motion } from 'motion/react'
 import { PanelLeftOpen } from 'lucide-react'
@@ -13,6 +13,9 @@ import { PomodoroProvider } from '../context/PomodoroContext'
 import { NotificacoesProvider } from '../context/NotificacoesContext'
 import { MiniPomodoro } from './MiniPomodoro'
 import { ler, salvar } from '../lib/armazenamento'
+import { precarregar } from '../lib/guardado'
+import { listarNotas, listarMaterias, listarTarefas, listarFlashcards, listarArquivos, listarSessoes } from '../lib/dados'
+import { hojeISO, somarDias } from '../lib/formato'
 
 export default function Layout() {
   const location = useLocation()
@@ -23,6 +26,22 @@ export default function Layout() {
   const avisar = useToast()
   const [aberta, setAberta] = useState(() => ler('lumen-sidebar', 'sim') === 'sim')
   const [confirmarSaida, setConfirmarSaida] = useState(false)
+
+  // Baixa o código das outras páginas em segundo plano, pra troca de aba não esperar
+  useEffect(() => {
+    const paginas = import.meta.glob(['../pages/*.jsx', '!../pages/Login.jsx', '!../pages/ConfigFaltando.jsx'])
+    Object.values(paginas).forEach((baixar) => baixar().catch(() => {}))
+
+    // E busca os dados das abas que a tela inicial não carrega
+    precarregar('notas', listarNotas)
+    precarregar('materias', listarMaterias)
+    precarregar('tarefas', listarTarefas)
+    precarregar('cards', listarFlashcards)
+    precarregar('arquivos', listarArquivos)
+    precarregar('foco:sessoes', () =>
+      listarSessoes(new Date(somarDias(hojeISO(), -18 * 7) + 'T00:00').toISOString()),
+    )
+  }, [])
 
   function mudarSidebar(valor) {
     setAberta(valor)
@@ -66,17 +85,8 @@ export default function Layout() {
             <div className="relative mx-auto max-w-6xl">
               {/* Suspense por fora: a página atual continua na tela enquanto a próxima baixa */}
               <Suspense fallback={<SkeletonPagina />}>
-                {/* popLayout: a antiga se dissolve enquanto a nova já aparece (sem tela vazia) */}
-                <AnimatePresence mode="popLayout" initial={false}>
-                  <motion.div
-                    key={secao}
-                    initial={{ opacity: 0, y: 8 }}
-                    animate={{ opacity: 1, y: 0, transition: { duration: 0.4, ease: [0.22, 1, 0.36, 1] } }}
-                    exit={{ opacity: 0, transition: { duration: 0.2, ease: 'easeOut' } }}
-                  >
-                    {pagina}
-                  </motion.div>
-                </AnimatePresence>
+                {/* Sem animação na troca de aba: a página aparece inteira, de uma vez */}
+                <div key={secao}>{pagina}</div>
               </Suspense>
             </div>
           </main>

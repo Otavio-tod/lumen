@@ -16,7 +16,7 @@ export function ProximoPasso({ passo }) {
   return (
     <motion.section
       key={passo.titulo}
-      initial={{ opacity: 0, y: 10 }}
+      initial={false}
       animate={{ opacity: 1, y: 0 }}
       className="sombra relative mt-6 overflow-hidden rounded-3xl border border-line bg-card p-6"
     >

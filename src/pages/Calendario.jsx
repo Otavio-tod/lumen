@@ -8,6 +8,7 @@ import { useToast } from '../context/ToastContext'
 import { useNotificacoes } from '../context/NotificacoesContext'
 import { Segmentado } from '../components/Formulario'
 import { ModalEvento } from '../components/ModalEvento'
+import { useGuardado } from '../lib/guardado'
 
 const DIAS_SEMANA = ['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb']
 const diaDaSemana = (chave) => new Date(chave + 'T12:00').getDay() // 0 = domingo
@@ -29,9 +30,9 @@ export default function Calendario() {
   const [diaSel, setDiaSel] = useState(hoje)
   const [mes, setMes] = useState(inicioDoMes(hoje))
   const [direcao, setDirecao] = useState(0) // pra animação deslizar pro lado certo
-  const [eventos, setEventos] = useState([])
-  const [tarefas, setTarefas] = useState([])
-  const [materias, setMaterias] = useState([])
+  const [eventos, setEventos] = useGuardado('calendario:eventos', [])
+  const [tarefas, setTarefas] = useGuardado('tarefas', [])
+  const [materias, setMaterias] = useGuardado('materias', [])
   const [editando, setEditando] = useState(null)
 
   // Quais dias aparecem na tela
@@ -44,7 +45,7 @@ export default function Calendario() {
   useEffect(() => {
     Promise.all([listarTarefas(), listarMaterias()])
       .then(([t, m]) => {
-        setTarefas(t.filter((x) => x.prazo))
+        setTarefas(t)
         setMaterias(m)
       })
       .catch(() => {})
@@ -73,7 +74,7 @@ export default function Calendario() {
         cor: materiaPorId[e.materia_id]?.cor || TIPOS_EVENTO[e.tipo].cor,
       })
     }
-    for (const t of tarefas) {
+    for (const t of tarefas.filter((x) => x.prazo)) {
       por(t.prazo).push({
         ...t,
         dia: t.prazo,
@@ -365,7 +366,7 @@ function LinhaItem({ item, materia, passou, onAbrir, onMarcar }) {
 
   return (
     <motion.div
-      initial={{ opacity: 0, y: 6 }}
+      initial={false}
       animate={{ opacity: 1, y: 0 }}
       className="flex w-full flex-wrap items-center gap-2 rounded-xl border border-line bg-card px-3 py-2.5 hover:border-muted/40"
     >

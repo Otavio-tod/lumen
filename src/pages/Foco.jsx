@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo } from 'react'
 import { motion } from 'motion/react'
 import { Link } from 'react-router-dom'
 import { Play, Pause, Square, Flame, Clock, CalendarDays, Check } from 'lucide-react'
@@ -9,6 +9,7 @@ import { hojeISO, somarDias, chaveDia } from '../lib/formato'
 import { useToast } from '../context/ToastContext'
 import { Skeleton } from '../components/Skeleton'
 import { ChipsMateria } from '../components/ChipsMateria'
+import { useGuardado } from '../lib/guardado'
 
 const SEMANAS = 18
 const R = 110
@@ -22,8 +23,8 @@ const DURACOES = [
 
 export default function Foco() {
   const pomo = usePomodoro()
-  const [materias, setMaterias] = useState([])
-  const [sessoes, setSessoes] = useState(null)
+  const [materias, setMaterias] = useGuardado('materias', [])
+  const [sessoes, setSessoes] = useGuardado('foco:sessoes', null)
 
   useEffect(() => {
     listarMaterias()
@@ -33,7 +34,7 @@ export default function Foco() {
       const desde = new Date(somarDias(hojeISO(), -SEMANAS * 7) + 'T00:00').toISOString()
       listarSessoes(desde)
         .then(setSessoes)
-        .catch(() => setSessoes([]))
+        .catch(() => setSessoes((v) => v ?? []))
     }
     carregar()
     window.addEventListener('lumen:sessao', carregar) // recarrega quando um Pomodoro termina
@@ -137,12 +138,12 @@ export default function Foco() {
 // Tarefas pendentes da matéria escolhida (sem matéria: as que estão em "Fazendo")
 function TarefasDoFoco({ materiaId }) {
   const avisar = useToast()
-  const [tarefas, setTarefas] = useState(null)
+  const [tarefas, setTarefas] = useGuardado('tarefas', null)
 
   useEffect(() => {
     listarTarefas()
       .then(setTarefas)
-      .catch(() => setTarefas([]))
+      .catch(() => setTarefas((v) => v ?? []))
   }, [])
 
   async function concluir(t) {

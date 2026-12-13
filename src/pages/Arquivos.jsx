@@ -15,6 +15,7 @@ import { useAuth } from '../context/AuthContext'
 import { useToast } from '../context/ToastContext'
 import { Confirmar } from '../components/Modal'
 import { Skeleton } from '../components/Skeleton'
+import { useGuardado } from '../lib/guardado'
 
 const ehPdf = (a) => a.tipo === 'application/pdf' || a.nome.toLowerCase().endsWith('.pdf')
 const ehImagem = (a) => a.tipo?.startsWith('image/')
@@ -23,8 +24,8 @@ const tamanho = (b) => (b < 1048576 ? `${Math.max(1, Math.round(b / 1024))} KB` 
 export default function Arquivos() {
   const { user } = useAuth()
   const avisar = useToast()
-  const [arquivos, setArquivos] = useState(null)
-  const [materias, setMaterias] = useState([])
+  const [arquivos, setArquivos] = useGuardado('arquivos', null)
+  const [materias, setMaterias] = useGuardado('materias', [])
   const [filtro, setFiltro] = useState('')
   const [materiaEnvio, setMateriaEnvio] = useState('')
   const [enviando, setEnviando] = useState(0)
@@ -40,7 +41,7 @@ export default function Arquivos() {
         setMaterias(m)
       })
       .catch(() => {
-        setArquivos([])
+        setArquivos((v) => v ?? [])
         avisar('Não consegui carregar os arquivos', 'erro')
       })
   }, [avisar])

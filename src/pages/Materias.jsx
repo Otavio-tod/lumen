@@ -8,6 +8,7 @@ import { useToast } from '../context/ToastContext'
 import { ModalMateria } from '../components/ModalMateria'
 import { Confirmar } from '../components/Modal'
 import { Skeleton } from '../components/Skeleton'
+import { useGuardado } from '../lib/guardado'
 
 // Sugestões pra quem ainda não tem nenhuma matéria
 const SUGESTOES = [
@@ -20,11 +21,11 @@ const SUGESTOES = [
 export default function Materias() {
   const avisar = useToast()
   const navegar = useNavigate()
-  const [materias, setMaterias] = useState(null) // null = carregando
-  const [contagem, setContagem] = useState({})
+  const [materias, setMaterias] = useGuardado('materias', null) // null = carregando
+  const [contagem, setContagem] = useGuardado('contagem', {})
   const [editando, setEditando] = useState(null) // null = fechado, {} = nova, {...} = editar
   const [apagando, setApagando] = useState(null)
-  const [tarefas, setTarefas] = useState([])
+  const [tarefas, setTarefas] = useGuardado('tarefas', [])
   const [anotando, setAnotando] = useState(null) // id da matéria com o campo de tarefa aberto
   const [titulo, setTitulo] = useState('')
 
@@ -38,7 +39,7 @@ export default function Materias() {
         setContagem(cont)
       })
       .catch(() => {
-        setMaterias([])
+        setMaterias((v) => v ?? [])
         avisar('Não consegui carregar as matérias', 'erro')
       })
   }, [avisar])

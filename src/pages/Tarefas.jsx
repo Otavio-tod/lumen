@@ -29,6 +29,7 @@ import { ChipsMateria } from '../components/ChipsMateria'
 import { ModalTarefa } from '../components/ModalTarefa'
 import { Confirmar } from '../components/Modal'
 import { Skeleton } from '../components/Skeleton'
+import { useGuardado } from '../lib/guardado'
 
 const COLUNAS = [
   { id: 'a_fazer', nome: 'A fazer', cor: 'bg-muted' },
@@ -40,8 +41,8 @@ const porOrdem = (a, b) => a.ordem - b.ordem
 
 export default function Tarefas() {
   const avisar = useToast()
-  const [tarefas, setTarefas] = useState(null)
-  const [materias, setMaterias] = useState([])
+  const [tarefas, setTarefas] = useGuardado('tarefas', null)
+  const [materias, setMaterias] = useGuardado('materias', [])
   const [editando, setEditando] = useState(null) // null | {status} (nova) | tarefa
   const [arrastando, setArrastando] = useState(null)
   const [limparAberto, setLimparAberto] = useState(false)
@@ -57,7 +58,7 @@ export default function Tarefas() {
         setMaterias(m)
       })
       .catch(() => {
-        setTarefas([])
+        setTarefas((v) => v ?? [])
         avisar('Não consegui carregar as tarefas', 'erro')
       })
   }, [avisar])

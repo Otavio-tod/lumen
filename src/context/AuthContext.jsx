@@ -1,5 +1,6 @@
 import { createContext, useContext, useEffect, useState } from 'react'
 import { supabase } from '../lib/supabase'
+import { limparMemoria } from '../lib/guardado'
 
 const AuthContext = createContext(null)
 
@@ -17,6 +18,7 @@ export function AuthProvider({ children }) {
     // 2) Fica "escutando" quando a pessoa entra ou sai
     const { data } = supabase.auth.onAuthStateChange((_evento, novaSession) => {
       setSession(novaSession)
+      if (!novaSession) limparMemoria() // saiu da conta: esquece os dados
     })
     return () => data.subscription.unsubscribe()
   }, [])
