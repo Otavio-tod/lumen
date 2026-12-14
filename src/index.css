@@ -90,3 +90,17 @@ button:not(:disabled):active { scale: 0.97; }
 
 /* Espaço do "queixo" do iPhone */
 .pb-seguro { padding-bottom: max(0.5rem, env(safe-area-inset-bottom)); }
+
+/* Entrada em cascata: só roda pra quem não pediu menos movimento */
+@media (prefers-reduced-motion: no-preference) {
+  .entrada > * > * {
+    animation: subir 0.4s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+  }
+  .entrada > * > :nth-child(2)   { animation-delay: 0.06s; }
+  .entrada > * > :nth-child(3)   { animation-delay: 0.12s; }
+  .entrada > * > :nth-child(n+4) { animation-delay: 0.18s; }
+}
+
+@keyframes subir {
+  from { opacity: 0.4; translate: 0 14px; }
+}

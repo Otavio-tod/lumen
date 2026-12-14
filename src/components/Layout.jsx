@@ -30,7 +30,7 @@ export default function Layout() {
   // Baixa o código das outras páginas em segundo plano, pra troca de aba não esperar
   useEffect(() => {
     const paginas = import.meta.glob(['../pages/*.jsx', '!../pages/Login.jsx', '!../pages/ConfigFaltando.jsx'])
-    Object.values(paginas).forEach((baixar) => baixar().catch(() => {}))
+    Object.values(paginas).forEach((baixar) => baixar().catch(() => { }))
 
     // E busca os dados das abas que a tela inicial não carrega
     precarregar('notas', listarNotas)
@@ -58,59 +58,53 @@ export default function Layout() {
     <PomodoroProvider>
       <BuscaProvider>
         <NotificacoesProvider>
-        <div className="min-h-dvh">
-          <Sidebar aberta={aberta} onFechar={() => mudarSidebar(false)} onSair={() => setConfirmarSaida(true)} />
+          <div className="min-h-dvh">
+            <Sidebar aberta={aberta} onFechar={() => mudarSidebar(false)} onSair={() => setConfirmarSaida(true)} />
 
-          <AnimatePresence>
-            {!aberta && (
-              <motion.button
-                initial={{ opacity: 0, scale: 0.8 }}
-                animate={{ opacity: 1, scale: 1 }}
-                exit={{ opacity: 0, scale: 0.8 }}
-                onClick={() => mudarSidebar(true)}
-                className="vidro sombra fixed left-4 top-4 z-30 hidden rounded-xl border border-line p-2 text-muted hover:text-fg md:block"
-                title="Mostrar barra lateral"
-              >
-                <PanelLeftOpen size={18} />
-              </motion.button>
-            )}
-          </AnimatePresence>
-
-          {/* Única coisa que não é transform/opacity: o recuo do conteúdo (1 elemento só, barato) */}
-          <main
-            className={`px-4 pb-28 pt-6 transition-[padding] duration-300 ease-out sm:px-6 md:pb-10 md:pt-8 ${
-              aberta ? 'md:pl-[284px]' : 'md:pl-20'
-            }`}
-          >
-            <div className="relative mx-auto max-w-6xl">
-              {/* Suspense por fora: a página atual continua na tela enquanto a próxima baixa */}
-              <Suspense fallback={<SkeletonPagina />}>
-                {/* Só movimento, sem transparência: opacity 0 fazia a tela piscar */}
-                <motion.div
-                  key={secao}
-                  initial={{ y: 10 }}
-                  animate={{ y: 0 }}
-                  transition={{ duration: 0.2, ease: 'easeOut' }}
+            <AnimatePresence>
+              {!aberta && (
+                <motion.button
+                  initial={{ opacity: 0, scale: 0.8 }}
+                  animate={{ opacity: 1, scale: 1 }}
+                  exit={{ opacity: 0, scale: 0.8 }}
+                  onClick={() => mudarSidebar(true)}
+                  className="vidro sombra fixed left-4 top-4 z-30 hidden rounded-xl border border-line p-2 text-muted hover:text-fg md:block"
+                  title="Mostrar barra lateral"
                 >
-                  {pagina}
-                </motion.div>
-              </Suspense>
-            </div>
-          </main>
+                  <PanelLeftOpen size={18} />
+                </motion.button>
+              )}
+            </AnimatePresence>
 
-          <MiniPomodoro celular />
-          <BottomNav onSair={() => setConfirmarSaida(true)} />
+            {/* Única coisa que não é transform/opacity: o recuo do conteúdo (1 elemento só, barato) */}
+            <main
+              className={`px-4 pb-28 pt-6 transition-[padding] duration-300 ease-out sm:px-6 md:pb-10 md:pt-8 ${aberta ? 'md:pl-[284px]' : 'md:pl-20'
+                }`}
+            >
+              <div className="relative mx-auto max-w-6xl">
+                {/* Suspense por fora: a página atual continua na tela enquanto a próxima baixa */}
+                <Suspense fallback={<SkeletonPagina />}>
+                  {/* Animação de entrada em cascata: está no index.css (.entrada) */}
+                  <div key={secao} className="entrada">
+                    {pagina}
+                  </div>
+                </Suspense>
+              </div>
+            </main>
 
-          <Confirmar
-            aberto={confirmarSaida}
-            titulo="Sair da conta?"
-            texto="Suas notas ficam salvas. É só entrar de novo depois."
-            botao="Sair"
-            perigo
-            onConfirmar={confirmarSair}
-            onFechar={() => setConfirmarSaida(false)}
-          />
-        </div>
+            <MiniPomodoro celular />
+            <BottomNav onSair={() => setConfirmarSaida(true)} />
+
+            <Confirmar
+              aberto={confirmarSaida}
+              titulo="Sair da conta?"
+              texto="Suas notas ficam salvas. É só entrar de novo depois."
+              botao="Sair"
+              perigo
+              onConfirmar={confirmarSair}
+              onFechar={() => setConfirmarSaida(false)}
+            />
+          </div>
         </NotificacoesProvider>
       </BuscaProvider>
     </PomodoroProvider>
