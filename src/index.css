@@ -104,3 +104,17 @@ button:not(:disabled):active { scale: 0.97; }
 @keyframes subir {
   from { opacity: 0.4; translate: 0 14px; }
 }
+
+/* Lume, o vaga-lume */
+.lume { animation: flutuar 3s ease-in-out infinite; overflow: visible; }
+.lume-asa, .lume-brilho, .lume-olhos { transform-box: fill-box; transform-origin: center; }
+.lume-asa-esq { transform-origin: right center; animation: bater-esq 0.5s ease-in-out infinite alternate; }
+.lume-asa-dir { transform-origin: left center; animation: bater-dir 0.5s ease-in-out infinite alternate; }
+.lume-brilho { animation: brilhar 2s ease-in-out infinite; }
+.lume-olhos { animation: piscar 4s infinite; }
+
+@keyframes flutuar { 50% { translate: 0 -8px; } }
+@keyframes bater-esq { to { rotate: 18deg; } }
+@keyframes bater-dir { to { rotate: -18deg; } }
+@keyframes brilhar { 50% { opacity: 0.6; scale: 1.2; } }
+@keyframes piscar { 0%, 92%, 100% { scale: 1 1; } 96% { scale: 1 0.1; } }

@@ -20,6 +20,7 @@ import { Skeleton } from '../components/Skeleton'
 import { usePomodoro } from '../context/PomodoroContext'
 import { ProximoPasso, PrimeirosPassos, EstanteMaterias, SemanaDeLuz, MetaSemanal} from '../components/PainelInicio'
 import { useGuardado } from '../lib/guardado'
+import { Lume } from '../components/Lume'
 
 function saudacao() {
   const hora = new Date().getHours()
@@ -164,11 +165,16 @@ export default function Hoje() {
 
   return (
     <div>
-      <p className="text-sm font-medium text-muted first-letter:uppercase">{textoData}</p>
-      <h1 className="mt-1 text-3xl font-semibold tracking-tight">
-        {saudacao()}
-        {nome ? `, ${nome}` : ''}
-      </h1>
+            <div className="flex items-center justify-between gap-4">
+        <div className="min-w-0">
+          <p className="text-sm font-medium text-muted first-letter:uppercase">{textoData}</p>
+          <h1 className="mt-1 text-3xl font-semibold tracking-tight">
+            {saudacao()}
+            {nome ? `, ${nome}` : ''}
+          </h1>
+        </div>
+        <Lume tamanho={96} />
+      </div>
 
       {carregado ? (
         <>
