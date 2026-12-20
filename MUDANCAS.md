@@ -19,6 +19,15 @@ Formato de cada entrada:
 
 ---
 
+## 2026-12-20 — Funções do Lume documentadas no código (só comentários)
+
+- **O que mudou:** as funções do Lume, das frases e da meta semanal ganharam documentação no padrão JSDoc: o que faz, cada parâmetro, o que devolve e, quando ajuda, um exemplo. Nenhuma linha de código mudou, só comentários.
+- **Arquivos alterados:** `src/lib/lumeFrases.js`, `src/components/Lume.jsx`, `src/lib/estudo.js` (função `minutosNaSemana`)
+- **Por que mudou:** deixar o código fácil de ler e de manter. O VS Code mostra essa documentação quando você passa o mouse sobre o nome de uma função.
+- **Como testar:** abra `src/lib/lumeFrases.js` no VS Code e passe o mouse sobre `escolherFrase` ou `frasesDoMomento` em qualquer arquivo que as use.
+- **Cuidados:** nenhum, o comportamento é o mesmo.
+- **Conferido:** comparei o antes e o depois e só linhas de comentário mudaram. Lint sem avisos novos, build ok, os 25 testes das frases passaram de novo e os exemplos escritos nos comentários foram rodados e dão o resultado anunciado.
+
 ## 2026-12-20 — Lume mais vivo (commit 87432a8)
 
 - **O que mudou:**

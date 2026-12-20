@@ -1,5 +1,15 @@
-// Lume, o vaga-lume mascote. As animações estão no index.css (classes lume-...)
-// Props: tamanho; brilho (0 a 1, o quanto o bumbum acende); contexto (dados pras frases, veja lib/lumeFrases.js)
+/**
+ * @file Lume, o vaga-lume mascote do Lumen.
+ *
+ * Como ele funciona:
+ * - O desenho é um SVG. As animações (flutuar, bater asa, piscar, pulo, brilho) ficam em
+ *   `index.css`, nas classes que começam com `lume-`.
+ * - As frases e a escolha de qual falar ficam em `lib/lumeFrases.js`.
+ * - Ele reage a "avisos" do navegador (`EVENTO_TAREFA` e `EVENTO_SESSAO`), assim
+ *   qualquer tela pode fazer o Lume comemorar sem precisar conhecer este componente.
+ * - Expressões: normal, sonolento (0h às 4h59), feliz (2,2 s depois de uma reação)
+ *   e dormindo (3 min sem nenhuma atividade).
+ */
 import { useEffect, useRef, useState } from 'react'
 import { AnimatePresence, motion } from 'motion/react'
 import {
@@ -13,6 +23,19 @@ import {
 
 const SONO_APOS_MS = 3 * 60 * 1000 // sem mexer em nada por 3 min: ele cochila
 
+/**
+ * Mostra o Lume. Clicar nele abre um balão com uma frase.
+ *
+ * @param {Object} props
+ * @param {number} [props.tamanho=120] Largura e altura do desenho, em pixels.
+ * @param {number} [props.brilho] Quanto o bumbum acende, de 0 a 1 (normalmente a % da meta
+ *   semanal cumprida). Se faltar ou não for número, usa 0.6. Ao comemorar, vai a 1.
+ * @param {import('../lib/lumeFrases').ContextoLume} [props.contexto] Dados do dia que ele
+ *   usa pra escolher as frases. Cada tela passa só o que sabe.
+ * @returns {JSX.Element}
+ * @example
+ * <Lume tamanho={96} brilho={0.8} contexto={{ minutosHoje: 42, pendentes: 3 }} />
+ */
 export function Lume({ tamanho = 120, brilho, contexto }) {
   const [balao, setBalao] = useState(null) // frase no balão (null = fechado)
   const [feliz, setFeliz] = useState(false)
@@ -27,6 +50,7 @@ export function Lume({ tamanho = 120, brilho, contexto }) {
   const svgRef = useRef(null)
   const pupilasRef = useRef(null)
 
+  /** Clique no Lume: escolhe uma frase pelo contexto e abre o balão. */
   function falar() {
     const frase = escolherFrase(contexto, ultima.current)
     ultima.current = frase
@@ -42,6 +66,11 @@ export function Lume({ tamanho = 120, brilho, contexto }) {
 
   // Reage ao que acontece no app: tarefa concluída ou tempo de estudo salvo
   useEffect(() => {
+    /**
+     * Comemora: fala uma frase da lista, fica feliz por 2,2 s e dá um pulinho (0,6 s).
+     * Se acontecer de novo no meio da comemoração, os tempos recomeçam.
+     * @param {string[]} frases Frases possíveis pra essa reação.
+     */
     function reagir(frases) {
       const frase = sortear(frases, ultima.current)
       ultima.current = frase
@@ -68,6 +97,7 @@ export function Lume({ tamanho = 120, brilho, contexto }) {
   // Cochila se ninguém mexer em nada por um tempo; qualquer toque ou tecla acorda
   useEffect(() => {
     ultimaAtividade.current = Date.now()
+    /** Qualquer toque, tecla ou movimento: anota a hora da atividade e acorda o Lume. */
     const acordar = () => {
       ultimaAtividade.current = Date.now()
       setDormindo(false)
@@ -94,6 +124,11 @@ export function Lume({ tamanho = 120, brilho, contexto }) {
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
     let quadro = 0
     let ponto = null
+    /**
+     * Desloca as pupilas na direção do mouse (no máximo 2,5 unidades do desenho).
+     * O cálculo é feito no máximo 1 vez por quadro e mexe direto no elemento, sem redesenhar o React.
+     * @param {PointerEvent} e Movimento do ponteiro; só o mouse é considerado.
+     */
     function mover(e) {
       if (e.pointerType !== 'mouse') return
       ponto = { x: e.clientX, y: e.clientY }

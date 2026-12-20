@@ -51,7 +51,17 @@ export function sequencia(porDia) {
   return total
 }
 
-// Minutos estudados de segunda até hoje (mesma conta da barra "Meta da semana")
+/**
+ * Soma os minutos estudados na semana atual, de segunda-feira até hoje.
+ * É a mesma conta da barra "Meta da semana" (o domingo conta como o último dia da semana).
+ *
+ * @param {Record<string, number>} porDia Minutos por dia, com a data `AAAA-MM-DD` como chave
+ *   (é o que `minutosPorDia` devolve).
+ * @returns {number} Total de minutos de segunda até hoje.
+ * @example
+ * // Numa quarta-feira (23/12/2026), soma segunda, terça e quarta:
+ * minutosNaSemana({ '2026-12-21': 30, '2026-12-22': 45, '2026-12-23': 25 }) // => 100
+ */
 export function minutosNaSemana(porDia) {
   const hoje = hojeISO()
   // getDay(): domingo = 0. Esta conta faz segunda = 0 e domingo = 6
