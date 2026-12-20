@@ -394,7 +394,10 @@ function Cartao({ t, materia, flutuando, onConcluir, onFocar }) {
         )}
         {t.prazo && (
           <span className={`flex items-center gap-1 ${corPrazo}`}>
-            <CalendarDays size={12} /> {textoPrazo(t.prazo)}
+            <CalendarDays size={12} />{' '}
+            {feito
+              ? new Date(t.prazo + 'T12:00').toLocaleDateString('pt-BR', { day: 'numeric', month: 'short' })
+              : textoPrazo(t.prazo)}
           </span>
         )}
         {materia && (
