@@ -25,6 +25,8 @@ import { listarTarefas, criarTarefa, atualizarTarefa, excluirTarefa, listarMater
 import { PRIORIDADES, diasAte, textoPrazo } from '../lib/formato'
 import { useToast } from '../context/ToastContext'
 import { usePomodoro } from '../context/PomodoroContext'
+import { Lume } from '../components/Lume'
+import { EVENTO_TAREFA, avisarLume, proximoPrazoDe } from '../lib/lumeFrases'
 import { ChipsMateria } from '../components/ChipsMateria'
 import { ModalTarefa } from '../components/ModalTarefa'
 import { Confirmar } from '../components/Modal'
@@ -129,7 +131,10 @@ export default function Tarefas() {
     const original = comoEstava.find((t) => t.id === active.id)
     if (original.status !== coluna || original.ordem !== ordem) {
       salvar(active.id, { status: coluna, ordem }, comoEstava)
-      if (coluna === 'feito' && original.status !== 'feito') avisar('Tarefa concluída! 🎉', 'sucesso')
+      if (coluna === 'feito' && original.status !== 'feito') {
+        avisar('Tarefa concluída! 🎉', 'sucesso')
+        avisarLume(EVENTO_TAREFA)
+      }
     }
   }
 
@@ -144,6 +149,7 @@ export default function Tarefas() {
   function concluir(t) {
     mover(t, 'feito')
     avisar('Tarefa concluída! 🎉', 'sucesso')
+    avisarLume(EVENTO_TAREFA)
   }
 
   function focar(t) {
@@ -172,6 +178,7 @@ export default function Tarefas() {
       const mudancas = alvo.status !== dados.status ? { ...dados, ordem: ultimaOrdem(dados.status) + 1 } : dados
       setTarefas((l) => l.map((t) => (t.id === alvo.id ? { ...t, ...mudancas } : t)))
       salvar(alvo.id, mudancas, comoEstava)
+      if (dados.status === 'feito' && alvo.status !== 'feito') avisarLume(EVENTO_TAREFA)
     } else {
       try {
         const nova = await criarTarefa({ ...dados, ordem: ultimaOrdem(dados.status) + 1 })
@@ -210,6 +217,9 @@ export default function Tarefas() {
 
   const visiveis = tarefas?.filter((t) => !filtro || t.materia_id === filtro) ?? []
 
+  // O que o Lume sabe daqui (undefined = ainda carregando)
+  const contextoLume = { proximoPrazo: proximoPrazoDe(tarefas), pendentes: tarefas ? pendentes : undefined }
+
   return (
     <div>
       <div className="flex items-center justify-between gap-3">
@@ -219,13 +229,16 @@ export default function Tarefas() {
             {feitas} feitas · {pendentes} pendentes
           </p>
         </div>
-        <motion.button
-          whileTap={{ scale: 0.96 }}
-          onClick={() => setEditando({ status: 'a_fazer', materia_id: filtro })}
-          className="flex items-center gap-1.5 rounded-xl bg-primary px-3.5 py-2 text-sm font-medium text-on-primary"
-        >
-          <Plus size={17} /> Nova tarefa
-        </motion.button>
+        <div className="flex items-center gap-3">
+          <Lume tamanho={44} contexto={contextoLume} />
+          <motion.button
+            whileTap={{ scale: 0.96 }}
+            onClick={() => setEditando({ status: 'a_fazer', materia_id: filtro })}
+            className="flex items-center gap-1.5 rounded-xl bg-primary px-3.5 py-2 text-sm font-medium text-on-primary"
+          >
+            <Plus size={17} /> Nova tarefa
+          </motion.button>
+        </div>
       </div>
 
       {materias.length > 0 && (

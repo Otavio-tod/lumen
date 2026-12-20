@@ -163,6 +163,7 @@ export function MetaSemanal({ porDia }) {
   function mudarMeta(e) {
     setHoras(Number(e.target.value))
     salvar('lumen:meta-semanal', e.target.value)
+    window.dispatchEvent(new Event('lumen:meta')) // avisa o Lume, que usa a meta pro brilho
   }
 
   return (

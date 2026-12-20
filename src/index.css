@@ -117,11 +117,18 @@ button:not(:disabled):active { scale: 0.97; }
 .lume-asa, .lume-brilho, .lume-olhos { transform-box: fill-box; transform-origin: center; }
 .lume-asa-esq { transform-origin: right center; animation: bater-esq 0.5s ease-in-out infinite alternate; }
 .lume-asa-dir { transform-origin: left center; animation: bater-dir 0.5s ease-in-out infinite alternate; }
-.lume-brilho { animation: brilhar 2s ease-in-out infinite; }
+/* --b vem do componente: o quanto o brilho está aceso (depende da meta da semana) */
+.lume-brilho { opacity: var(--b, 0.3); animation: brilhar 2s ease-in-out infinite; }
+/* Dormindo: asas paradas e flutuar bem devagar */
+.lume-dorme { animation-duration: 6s; }
+.lume-dorme .lume-asa { animation-play-state: paused; }
+/* Pulinho de alegria (fica no botão, porque o corpo já usa "translate" pra flutuar) */
+.lume-pulo { animation: pular 0.5s cubic-bezier(0.22, 1, 0.36, 1); }
 .lume-olhos { animation: piscar 4s infinite; }
 
 @keyframes flutuar { 50% { translate: 0 -8px; } }
 @keyframes bater-esq { to { rotate: 18deg; } }
 @keyframes bater-dir { to { rotate: -18deg; } }
-@keyframes brilhar { 50% { opacity: 0.6; scale: 1.2; } }
+@keyframes brilhar { 50% { opacity: calc(var(--b, 0.3) + 0.25); scale: 1.2; } }
+@keyframes pular { 30% { translate: 0 -16px; } 60% { translate: 0 0; } 80% { translate: 0 -5px; } }
 @keyframes piscar { 0%, 92%, 100% { scale: 1 1; } 96% { scale: 1 0.1; } }

@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useReducer, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { AnimatePresence, motion } from 'motion/react'
 import { CheckSquare, CalendarClock, NotebookPen, Flame, ChevronRight, Check} from 'lucide-react'
@@ -14,7 +14,9 @@ import {
   listarSessoes,
   contarFlashcardsParaHoje,
 } from '../lib/dados'
-import { minutosPorDia, sequencia, formatarMinutos } from '../lib/estudo'
+import { minutosPorDia, minutosNaSemana, sequencia, formatarMinutos } from '../lib/estudo'
+import { ler } from '../lib/armazenamento'
+import { EVENTO_TAREFA, avisarLume, proximoPrazoDe } from '../lib/lumeFrases'
 import { tempoRelativo, textoPrazo, diasAte, hojeISO, somarDias, chaveDia, TIPOS_EVENTO } from '../lib/formato'
 import { Skeleton } from '../components/Skeleton'
 import { usePomodoro } from '../context/PomodoroContext'
@@ -47,6 +49,13 @@ export default function Hoje() {
   const [materias, setMaterias] = useGuardado('materias', null)
   const pomo = usePomodoro()
   const [novaTarefa, setNovaTarefa] = useState('')
+  const [, atualizarMeta] = useReducer((n) => n + 1, 0) // só pra redesenhar quando a meta muda
+
+  // Mudou a meta semanal na barra? O brilho do Lume depende dela
+  useEffect(() => {
+    window.addEventListener('lumen:meta', atualizarMeta)
+    return () => window.removeEventListener('lumen:meta', atualizarMeta)
+  }, [])
 
   useEffect(() => {
     const hoje = hojeISO()
@@ -103,6 +112,7 @@ export default function Hoje() {
     try {
       await atualizarTarefa(t.id, { status: 'feito', ordem: Date.now() / 1000 })
       avisar('Tarefa concluída! 🎉', 'sucesso')
+      avisarLume(EVENTO_TAREFA)
     } catch {
       setTarefas((l) => l.map((x) => (x.id === t.id ? t : x)))
       avisar('Não consegui salvar', 'erro')
@@ -122,6 +132,18 @@ export default function Hoje() {
       setNovaTarefa(titulo)
       avisar('Não consegui criar a tarefa', 'erro')
     }
+  }
+
+  // O que o Lume sabe sobre o seu dia (undefined = ainda carregando, aí ele não fala disso)
+  const horasMeta = Number(ler('lumen:meta-semanal', '5')) || 5
+  const pctMeta = estudo
+    ? Math.min(100, Math.round((minutosNaSemana(estudo.porDia) / (horasMeta * 60)) * 100))
+    : undefined
+  const contextoLume = {
+    proximoPrazo: proximoPrazoDe(tarefas),
+    minutosHoje: estudo?.hoje,
+    pctMeta,
+    pendentes: tarefas ? tarefas.filter((t) => t.status !== 'feito').length : undefined,
   }
 
   const corDaMateria = Object.fromEntries((materias || []).map((m) => [m.id, m.cor]))
@@ -173,7 +195,7 @@ export default function Hoje() {
             {nome ? `, ${nome}` : ''}
           </h1>
         </div>
-        <Lume tamanho={96} />
+        <Lume tamanho={96} brilho={pctMeta === undefined ? undefined : pctMeta / 100} contexto={contextoLume} />
       </div>
 
       {carregado ? (

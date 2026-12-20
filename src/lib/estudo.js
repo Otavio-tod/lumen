@@ -51,6 +51,18 @@ export function sequencia(porDia) {
   return total
 }
 
+// Minutos estudados de segunda até hoje (mesma conta da barra "Meta da semana")
+export function minutosNaSemana(porDia) {
+  const hoje = hojeISO()
+  // getDay(): domingo = 0. Esta conta faz segunda = 0 e domingo = 6
+  const diasDesdeSegunda = (new Date(hoje + 'T12:00').getDay() + 6) % 7
+  let minutos = 0
+  for (let i = 0; i <= diasDesdeSegunda; i++) {
+    minutos += porDia[somarDias(hoje, -i)] || 0
+  }
+  return minutos
+}
+
 export function formatarMinutos(min) {
   if (min < 60) return `${min} min`
   const h = Math.floor(min / 60)

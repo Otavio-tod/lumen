@@ -10,6 +10,8 @@ import { useToast } from '../context/ToastContext'
 import { Skeleton } from '../components/Skeleton'
 import { ChipsMateria } from '../components/ChipsMateria'
 import { useGuardado } from '../lib/guardado'
+import { Lume } from '../components/Lume'
+import { EVENTO_TAREFA, avisarLume } from '../lib/lumeFrases'
 
 const SEMANAS = 18
 const R = 110
@@ -41,13 +43,19 @@ export default function Foco() {
     return () => window.removeEventListener('lumen:sessao', carregar)
   }, [])
 
+  // Quanto você estudou hoje, pro Lume comentar (undefined = ainda carregando)
+  const minutosHoje = useMemo(() => (sessoes ? minutosPorDia(sessoes)[hojeISO()] || 0 : undefined), [sessoes])
+
   const progresso = 1 - pomo.restanteMs / pomo.totalMs
   const ativo = pomo.rodando || pomo.restanteMs < pomo.totalMs
   const corFase = pomo.fase === 'foco' ? 'var(--primary)' : 'var(--success)'
 
   return (
     <div>
-      <h1 className="text-3xl font-semibold tracking-tight">Foco</h1>
+      <div className="flex items-center justify-between gap-3">
+        <h1 className="text-3xl font-semibold tracking-tight">Foco</h1>
+        <Lume tamanho={56} contexto={{ minutosHoje }} />
+      </div>
 
       <div className="sombra mt-6 flex flex-col items-center rounded-3xl border border-line bg-card px-4 py-8">
         <div className="relative">
@@ -151,6 +159,7 @@ function TarefasDoFoco({ materiaId }) {
     try {
       await atualizarTarefa(t.id, { status: 'feito', ordem: Date.now() / 1000 })
       avisar('Tarefa concluída! 🎉', 'sucesso')
+      avisarLume(EVENTO_TAREFA)
     } catch {
       setTarefas((l) => l.map((x) => (x.id === t.id ? t : x)))
       avisar('Não consegui salvar', 'erro')
