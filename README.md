@@ -6,6 +6,10 @@ App web para organizar os estudos em um só lugar.
 
 Criei o Lumen para guardar anotações, materiais de aula e a rotina da faculdade sem espalhar tudo em vários aplicativos.
 
+## Histórico de mudanças
+
+Tudo o que foi alterado no projeto está em [MUDANCAS.md](MUDANCAS.md), com a mais nova no topo.
+
 ## Funcionalidades
 
 - Matérias
