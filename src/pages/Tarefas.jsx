@@ -383,7 +383,7 @@ function Cartao({ t, materia, flutuando, onConcluir, onFocar }) {
 
   return (
     <div
-      className={`cursor-grab rounded-xl border border-line bg-card p-3 ${flutuando ? 'sombra rotate-1 scale-[1.03] cursor-grabbing' : 'hover:border-muted/40'}`}
+      className={`cursor-grab rounded-xl border border-line bg-card p-3 ${flutuando ? 'sombra rotate-1 scale-[1.03] cursor-grabbing' : 'chegou transition-colors hover:border-muted/40'}`}
     >
       <p className={`text-sm font-medium ${feito ? 'text-muted line-through' : ''}`}>{t.titulo}</p>
       <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs">

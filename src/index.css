@@ -94,15 +94,22 @@ button:not(:disabled):active { scale: 0.97; }
 /* Entrada em cascata: só roda pra quem não pediu menos movimento */
 @media (prefers-reduced-motion: no-preference) {
   .entrada > * > * {
-    animation: subir 0.4s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+    animation: subir 0.26s cubic-bezier(0.22, 1, 0.36, 1) backwards;
   }
-  .entrada > * > :nth-child(2)   { animation-delay: 0.06s; }
-  .entrada > * > :nth-child(3)   { animation-delay: 0.12s; }
-  .entrada > * > :nth-child(n+4) { animation-delay: 0.18s; }
+  .entrada > * > :nth-child(2)   { animation-delay: 0.03s; }
+  .entrada > * > :nth-child(3)   { animation-delay: 0.06s; }
+  .entrada > * > :nth-child(n+4) { animation-delay: 0.09s; }
+
+  /* Cartão que chega numa coluna (ou carrega) dá um "pop" bem curto */
+  .chegou { animation: pop 0.18s cubic-bezier(0.22, 1, 0.36, 1) backwards; }
 }
 
 @keyframes subir {
-  from { opacity: 0.4; translate: 0 14px; }
+  from { opacity: 0.5; translate: 0 10px; }
+}
+
+@keyframes pop {
+  from { opacity: 0.6; scale: 0.96; }
 }
 
 /* Lume, o vaga-lume */
