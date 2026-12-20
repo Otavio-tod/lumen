@@ -215,7 +215,8 @@ export default function Hoje() {
         <Skeleton className="mt-6 h-40" />
       )}
 
-      <motion.div variants={lista} initial={false} animate="mostrar" className="mt-6 grid gap-4 sm:grid-cols-2">
+      {/* grid-cols-1: sem isso, no celular a coluna estica até caber o título inteiro e a página desliza de lado */}
+      <motion.div variants={lista} initial={false} animate="mostrar" className="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-2">
         <Cartao titulo="Tarefas de hoje" Icone={CheckSquare} cor="text-primary bg-primary/12" link="/tarefas">
           {deHoje === undefined ? (
             <Carregando />
