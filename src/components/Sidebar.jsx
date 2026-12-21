@@ -67,7 +67,7 @@ export function Sidebar({ aberta, onFechar, onSair }) {
                 <Icone size={18} className="relative" />
                 <span className="relative">{label}</span>
                 {to === '/notificacoes' && pendentes > 0 && (
-                  <span className="relative ml-auto rounded-full bg-danger px-1.5 text-[11px] font-semibold text-white">
+                  <span className="relative ml-auto rounded-full bg-danger px-1.5 text-[11px] font-semibold text-on-primary">
                     {pendentes}
                   </span>
                 )}

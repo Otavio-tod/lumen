@@ -22,7 +22,7 @@ function incentivo(pct, falta) {
 // Cartão de destaque com o nível, o XP e um atalho para estudar
 export function NivelCard({ xp }) {
   const { nivel, xpNoNivel, xpParaProximo } = xp
-  const pct = Math.round((xpNoNivel / xpParaProximo) * 100)
+  const pct = Math.floor((xpNoNivel / xpParaProximo) * 100) // para baixo: só mostra 100% se subiu
   const [, titulo, icone] = TITULOS.find(([minimo]) => nivel >= minimo)
 
   return (

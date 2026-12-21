@@ -18,7 +18,7 @@ import {
 import { calcularNivel } from '../utils/xp'
 import { minutosPorDia, minutosNaSemana, sequencia, formatarMinutos } from '../lib/estudo'
 import { ler } from '../lib/armazenamento'
-import { EVENTO_TAREFA, avisarLume, proximoPrazoDe } from '../lib/lumeFrases'
+import { EVENTO_SESSAO, EVENTO_TAREFA, avisarLume, proximoPrazoDe } from '../lib/lumeFrases'
 import { tempoRelativo, textoPrazo, diasAte, hojeISO, somarDias, chaveDia, TIPOS_EVENTO } from '../lib/formato'
 import { Skeleton } from '../components/Skeleton'
 import { usePomodoro } from '../context/PomodoroContext'
@@ -61,18 +61,28 @@ export default function Hoje() {
     return () => window.removeEventListener('lumen:meta', atualizarMeta)
   }, [])
 
+  // XP e sequência: carrega ao abrir a tela e de novo quando um Pomodoro é salvo
+  useEffect(() => {
+    function carregarEstudo() {
+      const hoje = hojeISO()
+      listarSessoes(new Date(somarDias(hoje, -60) + 'T00:00').toISOString())
+        .then((ss) => {
+          const porDia = minutosPorDia(ss)
+          setEstudo({ seq: sequencia(porDia), hoje: porDia[hoje] || 0, porDia })
+        })
+        .catch(() => setEstudo((v) => v ?? { seq: 0, hoje: 0, porDia: {} }))
+      // Nível e XP de todo o histórico (não só da semana). Se falhar, esconde só o XP.
+      totalMinutosEstudo()
+        .then((minutos) => setXp(calcularNivel(minutos)))
+        .catch(() => setXp((v) => v || false)) // se já tinha um nível na tela, mantém
+    }
+    carregarEstudo()
+    window.addEventListener(EVENTO_SESSAO, carregarEstudo)
+    return () => window.removeEventListener(EVENTO_SESSAO, carregarEstudo)
+  }, [])
+
   useEffect(() => {
     const hoje = hojeISO()
-    listarSessoes(new Date(somarDias(hoje, -60) + 'T00:00').toISOString())
-      .then((ss) => {
-        const porDia = minutosPorDia(ss)
-        setEstudo({ seq: sequencia(porDia), hoje: porDia[hoje] || 0, porDia })
-      })
-      .catch(() => setEstudo((v) => v ?? { seq: 0, hoje: 0, porDia: {} }))
-    // Nível e XP de todo o histórico (não só da semana). Se falhar, esconde só o XP.
-    totalMinutosEstudo()
-      .then((minutos) => setXp(calcularNivel(minutos)))
-      .catch(() => setXp(false))
     contarFlashcardsParaHoje(hoje)
       .then(setRevisar)
       .catch(() => {})
@@ -207,7 +217,8 @@ export default function Hoje() {
       </div>
 
       {/* null = carregando, false = deu erro: nesses casos não mostra nível falso */}
-      {xp && <NivelCard xp={xp} />}
+      {/* guarda o espaço enquanto carrega, para a tela não "pular" */}
+      {xp === null ? <Skeleton className="mt-6 h-44" /> : xp && <NivelCard xp={xp} />}
 
       {carregado ? (
         <>

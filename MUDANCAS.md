@@ -19,6 +19,15 @@ Formato de cada entrada:
 
 ---
 
+## 2026-12-21 — Correções da revisão do visual
+
+- **O que mudou:** o XP e a sequência atualizam quando um Pomodoro termina com a tela Hoje aberta; o cartão de nível reserva espaço enquanto carrega; a barra não marca 100% antes de subir; o número de notificações ficou legível no tema escuro.
+- **Arquivos alterados:** `src/pages/Hoje.jsx`, `src/components/NivelCard.jsx`, `src/components/Sidebar.jsx`, `src/components/BottomNav.jsx`
+- **Por que mudou:** problemas achados na revisão.
+- **Como testar:** deixar a tela Hoje aberta até um Pomodoro terminar e ver o XP subir.
+- **Cuidados:** nenhum.
+- **Conferido:** build ok, telas principais fotografadas com dados de exemplo sem erros, e o aviso de sessão testado no navegador. NÃO testado com dados reais.
+
 ## 2026-12-21 — Visual mais colorido na tela Hoje
 
 - **O que mudou:** cores novas (violeta no lugar do verde-petróleo, nos modos claro e escuro), fundo com manchas suaves, cartão de nível em destaque com título por faixa de nível, barra animada e botão "Ganhar XP", cartões com tom próprio que sobem ao passar o mouse.

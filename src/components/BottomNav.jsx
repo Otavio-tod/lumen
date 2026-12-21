@@ -82,7 +82,7 @@ export function BottomNav({ onSair }) {
                     <Icone size={22} />
                     {label}
                     {to === '/notificacoes' && pendentes > 0 && (
-                      <span className="rounded-full bg-danger px-1.5 text-[11px] font-semibold text-white">{pendentes}</span>
+                      <span className="rounded-full bg-danger px-1.5 text-[11px] font-semibold text-on-primary">{pendentes}</span>
                     )}
                   </NavLink>
                 ))}
