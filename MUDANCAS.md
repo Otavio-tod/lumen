@@ -19,6 +19,15 @@ Formato de cada entrada:
 
 ---
 
+## 2026-12-20 — Sistema de XP e nível (função calcularNivel)
+
+- **O que mudou:** novo arquivo `src/utils/xp.js` com a função exportada `calcularNivel(minutos)`, que converte minutos de foco em XP (1 minuto = 1 XP), devolve o nível atual, o XP já acumulado no nível e o XP necessário para o próximo nível (nível * 100). Minutos inválidos ou negativos valem 0 e são arredondados para baixo.
+- **Arquivos alterados:** `src/utils/xp.js` (novo)
+- **Por que mudou:** começar o item 1 do plano futuro (XP e nível) de forma isolada, sem tocar no restante do código.
+- **Como testar:** importar `calcularNivel` e conferir os exemplos obrigatórios: 0 → {nivel: 1, xpNoNivel: 0, xpParaProximo: 100}; 99 → {1, 99, 100}; 100 → {2, 0, 200}; 299 → {2, 199, 200}; 300 → {3, 0, 300}. Negativo ou inválido (ex.: undefined, "abc") deve retornar nível 1 com 0 XP.
+- **Cuidados:** não altera nenhum outro arquivo de código, não mexe no Supabase nem instala bibliotecas.
+- **Conferido:** exemplos obrigatórios rodados com node e todos bateram. Não testado no navegador.
+
 ## 2026-12-20 — Funções do Lume documentadas no código (só comentários)
 
 - **O que mudou:** as funções do Lume, das frases e da meta semanal ganharam documentação no padrão JSDoc: o que faz, cada parâmetro, o que devolve e, quando ajuda, um exemplo. Nenhuma linha de código mudou, só comentários.
