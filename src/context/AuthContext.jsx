@@ -18,7 +18,11 @@ export function AuthProvider({ children }) {
     // 2) Fica "escutando" quando a pessoa entra ou sai
     const { data } = supabase.auth.onAuthStateChange((_evento, novaSession) => {
       setSession(novaSession)
-      if (!novaSession) limparMemoria() // saiu da conta: esquece os dados
+      if (!novaSession) {
+        limparMemoria() // saiu da conta: esquece os dados
+        // Sessão que expirou também apaga a cópia offline, não só o botão "Sair"
+        window.caches?.delete('lumen-api').catch(() => {})
+      }
     })
     return () => data.subscription.unsubscribe()
   }, [])

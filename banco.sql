@@ -174,3 +174,10 @@ drop policy if exists "arquivos_do_dono" on storage.objects;
 create policy "arquivos_do_dono" on storage.objects for all to authenticated
   using (bucket_id = 'arquivos' and (storage.foldername(name))[1] = (select auth.uid())::text)
   with check (bucket_id = 'arquivos' and (storage.foldername(name))[1] = (select auth.uid())::text);
+
+-- LIMITES DO STORAGE (conferidos pelo servidor, não dá para burlar pelo navegador):
+-- até 25 MB por arquivo, só PDF e imagens comuns (sem SVG, que pode carregar código)
+update storage.buckets
+set file_size_limit = 26214400,
+    allowed_mime_types = array['application/pdf', 'image/png', 'image/jpeg', 'image/webp', 'image/gif', 'image/heic', 'image/heif']
+where id = 'arquivos';

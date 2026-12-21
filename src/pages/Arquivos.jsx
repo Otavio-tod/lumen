@@ -52,7 +52,8 @@ export default function Arquivos() {
   async function enviar(lista) {
     for (const arq of lista) {
       const okTipo = arq.type === 'application/pdf' || arq.type.startsWith('image/') || /\.pdf$/i.test(arq.name)
-      if (!okTipo) {
+      // SVG é uma imagem que pode carregar código dentro: não aceita
+      if (!okTipo || arq.type === 'image/svg+xml' || /\.svg$/i.test(arq.name)) {
         avisar(`"${arq.name}" não é PDF nem imagem`, 'erro')
         continue
       }

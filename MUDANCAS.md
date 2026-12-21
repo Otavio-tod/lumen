@@ -19,6 +19,15 @@ Formato de cada entrada:
 
 ---
 
+## 2026-12-21 — Segurança
+
+- **O que mudou:** cabeçalhos de segurança ligados (vieram do branch `vercel-seguranca`, agora bloqueando de verdade); cópia offline apagada quando a sessão acaba; SVG recusado no envio; limites de tamanho e tipo no `banco.sql`; novo `SEGURANCA.md`.
+- **Arquivos alterados:** `vercel.json`, `SEGURANCA.md`, `banco.sql`, `src/context/AuthContext.jsx`, `src/pages/Arquivos.jsx`
+- **Por que mudou:** revisão de segurança antes de usar como app no celular.
+- **Como testar:** usar todas as telas, abrir um PDF e uma imagem em Arquivos, sair e entrar.
+- **Cuidados:** os limites do Storage só valem depois de rodar o trecho novo no SQL Editor do Supabase. Se algo parar de carregar, veja o `SEGURANCA.md`.
+- **Conferido:** build ok; todas as telas, uma imagem e um PDF abertos com o CSP ligado e dados de exemplo, sem violações. NÃO testado: se o PDF aparece desenhado, service worker com o CSP novo, e a Vercel com login real.
+
 ## 2026-12-21 — Correções da revisão do visual
 
 - **O que mudou:** o XP e a sequência atualizam quando um Pomodoro termina com a tela Hoje aberta; o cartão de nível reserva espaço enquanto carrega; a barra não marca 100% antes de subir; o número de notificações ficou legível no tema escuro.
