@@ -2,6 +2,8 @@ import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { Check, Download } from 'lucide-react'
 import { Bloco } from '../components/Bloco'
+import { Avatar } from '../components/Avatar'
+import { removerFoto, trocarFoto } from '../lib/perfil'
 import { SeletorTema } from '../components/SeletorTema'
 import { useAuth } from '../context/AuthContext'
 import { useToast } from '../context/ToastContext'
@@ -28,11 +30,30 @@ export default function Configuracoes() {
   const [atual, setAtual] = useState('')
   const [nova, setNova] = useState('')
   const [enviando, setEnviando] = useState(false)
+  const [bio, setBio] = useState(user?.user_metadata?.bio || '')
+  const [mandandoFoto, setMandandoFoto] = useState(false)
+
+  async function mexerNaFoto(acao, ok) {
+    setMandandoFoto(true)
+    try {
+      await acao()
+      avisar(ok, 'sucesso')
+    } catch {
+      avisar('Não deu certo. Tente uma foto JPG ou PNG.', 'erro')
+    }
+    setMandandoFoto(false)
+  }
+
+  function escolherFoto(e) {
+    const arquivo = e.target.files?.[0]
+    e.target.value = '' // permite escolher a mesma foto de novo
+    if (arquivo) mexerNaFoto(() => trocarFoto(arquivo, user), 'Foto atualizada')
+  }
 
   async function salvarNome(e) {
     e.preventDefault()
-    const { error } = await supabase.auth.updateUser({ data: { nome: nome.trim() } })
-    avisar(error ? 'Não consegui salvar o nome' : 'Nome salvo', error ? 'erro' : 'sucesso')
+    const { error } = await supabase.auth.updateUser({ data: { nome: nome.trim(), bio: bio.trim() } })
+    avisar(error ? 'Não consegui salvar o perfil' : 'Perfil salvo', error ? 'erro' : 'sucesso')
   }
 
   // Pede a senha atual antes: quem pegar o aparelho aberto não consegue trocar a senha
@@ -103,12 +124,33 @@ export default function Configuracoes() {
         </label>
       </Bloco>
 
-      <Bloco titulo="Sua conta" texto={user?.email}>
-        <form onSubmit={salvarNome} className="flex gap-2">
+      <Bloco titulo="Seu perfil" texto="Por enquanto, só você vê.">
+        <div className="flex items-center gap-4">
+          <Avatar user={user} className="h-20 w-20 text-2xl" />
+          <div className="flex flex-wrap gap-2">
+            <label className={`${botao} cursor-pointer ${mandandoFoto ? 'pointer-events-none opacity-50' : ''}`}>
+              {mandandoFoto ? 'Enviando…' : 'Escolher foto'}
+              <input type="file" accept="image/png,image/jpeg,image/webp" onChange={escolherFoto} disabled={mandandoFoto} className="sr-only" />
+            </label>
+            {user?.user_metadata?.foto && (
+              <button onClick={() => mexerNaFoto(() => removerFoto(user), 'Foto removida')} disabled={mandandoFoto} className="rounded-xl border border-line px-4 py-2 text-sm">
+                Remover
+              </button>
+            )}
+          </div>
+        </div>
+        <form onSubmit={salvarNome} className="mt-4 space-y-2">
           <input value={nome} onChange={(e) => setNome(e.target.value)} maxLength={40} required aria-label="Seu nome" placeholder="Seu nome" className={campo} />
-          <button className={botao}>Salvar</button>
+          <textarea value={bio} onChange={(e) => setBio(e.target.value)} maxLength={160} rows={3} aria-label="Sua bio" placeholder="Bio: conte um pouco sobre você" className={campo} />
+          <div className="flex items-center justify-between">
+            <span className="text-xs tabular-nums text-muted">{bio.length}/160</span>
+            <button className={botao}>Salvar perfil</button>
+          </div>
         </form>
-        <form onSubmit={trocarSenha} className="mt-4 space-y-2">
+      </Bloco>
+
+      <Bloco titulo="Sua conta" texto={user?.email}>
+        <form onSubmit={trocarSenha} className="space-y-2">
           <input type="password" autoComplete="current-password" value={atual} onChange={(e) => setAtual(e.target.value)} required placeholder="Senha atual" aria-label="Senha atual" className={campo} />
           <input type="password" autoComplete="new-password" value={nova} onChange={(e) => setNova(e.target.value)} required minLength={8} placeholder="Nova senha (8 ou mais)" aria-label="Nova senha" className={campo} />
           <button className={botao} disabled={enviando}>Trocar senha</button>

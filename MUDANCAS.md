@@ -19,6 +19,15 @@ Formato de cada entrada:
 
 ---
 
+## 2026-12-21 — Foto de perfil, bio e tema só nas Configurações
+
+- **O que mudou:** foto de perfil e bio em Configurações; a foto aparece na barra lateral. O seletor de tema saiu do menu e ficou só em Configurações.
+- **Arquivos alterados:** `src/lib/perfil.js`, `src/components/Avatar.jsx` (novos); `Configuracoes.jsx`, `Sidebar.jsx`, `BottomNav.jsx`
+- **Por que mudou:** começar o perfil do site.
+- **Como testar:** enviar uma foto, salvar a bio, recarregar a página.
+- **Cuidados:** a foto é reduzida para 256px e fica na pasta privada do Storage. Se um dia o perfil for público, precisa de tabela própria e novas regras.
+- **Conferido:** build ok, envio de foto e de bio testados com Supabase de mentira. NÃO testado no Supabase real.
+
 ## 2026-12-21 — Configurações e Baixar app
 
 - **O que mudou:** telas novas "Configurações" (tema, cor principal, menos animações, mostrar o Lume, meta semanal, nome, senha, cópia offline) e "Baixar app" (botão de instalar e passo a passo). Acesso pelos três pontinhos no computador e pelo "Mais" no celular.

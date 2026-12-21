@@ -3,7 +3,7 @@ import { Link, NavLink } from 'react-router-dom'
 import { motion } from 'motion/react'
 import { PanelLeftClose, LogOut, Search, Ellipsis, Download, Settings } from 'lucide-react'
 import { PAGINAS } from '../lib/navegacao'
-import { SeletorTema } from './SeletorTema'
+import { Avatar } from './Avatar'
 import { MiniPomodoro } from './MiniPomodoro'
 import { useAuth } from '../context/AuthContext'
 import { useBusca } from '../context/BuscaContext'
@@ -100,12 +100,11 @@ export function Sidebar({ aberta, onFechar, onSair }) {
 
       <div className="space-y-3 border-t border-line pt-3">
         <MiniPomodoro />
-        <SeletorTema id="sidebar" />
         <div className="flex items-center gap-2 px-1">
-          <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-primary text-sm font-semibold text-on-primary">
-            {nome?.[0]?.toUpperCase()}
-          </div>
-          <span className="min-w-0 flex-1 truncate text-sm">{nome}</span>
+          <Link to="/configuracoes" className="flex min-w-0 flex-1 items-center gap-2" title="Meu perfil">
+            <Avatar user={user} />
+            <span className="min-w-0 flex-1 truncate text-sm">{nome}</span>
+          </Link>
           <button
             onClick={onSair}
             className="rounded-lg p-1.5 text-muted hover:bg-line/60 hover:text-danger"

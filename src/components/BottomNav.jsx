@@ -5,7 +5,6 @@ import { Ellipsis, LogOut, Search, Download, Settings } from 'lucide-react'
 import { useBusca } from '../context/BuscaContext'
 import { useNotificacoes } from '../context/NotificacoesContext'
 import { PAGINAS, ATALHOS_CELULAR } from '../lib/navegacao'
-import { SeletorTema } from './SeletorTema'
 
 const atalhos = PAGINAS.filter((p) => ATALHOS_CELULAR.includes(p.to))
 const resto = [
@@ -90,9 +89,6 @@ export function BottomNav({ onSair }) {
                     )}
                   </NavLink>
                 ))}
-              </div>
-              <div className="mt-4">
-                <SeletorTema id="celular" />
               </div>
               <button
                 onClick={() => {
