@@ -13,7 +13,9 @@ import {
   listarEventos,
   listarSessoes,
   contarFlashcardsParaHoje,
+  totalMinutosEstudo,
 } from '../lib/dados'
+import { calcularNivel } from '../utils/xp'
 import { minutosPorDia, minutosNaSemana, sequencia, formatarMinutos } from '../lib/estudo'
 import { ler } from '../lib/armazenamento'
 import { EVENTO_TAREFA, avisarLume, proximoPrazoDe } from '../lib/lumeFrases'
@@ -46,6 +48,7 @@ export default function Hoje() {
   const [eventos, setEventos] = useGuardado('hoje:eventos', null)
   const [estudo, setEstudo] = useGuardado('hoje:estudo', null)
   const [revisar, setRevisar] = useGuardado('hoje:revisar', 0)
+  const [xp, setXp] = useGuardado('hoje:xp', null) // null = carregando, false = erro, objeto = {nivel, xpNoNivel, xpParaProximo}
   const [materias, setMaterias] = useGuardado('materias', null)
   const pomo = usePomodoro()
   const [novaTarefa, setNovaTarefa] = useState('')
@@ -65,6 +68,10 @@ export default function Hoje() {
         setEstudo({ seq: sequencia(porDia), hoje: porDia[hoje] || 0, porDia })
       })
       .catch(() => setEstudo((v) => v ?? { seq: 0, hoje: 0, porDia: {} }))
+    // Nível e XP de todo o histórico (não só da semana). Se falhar, esconde só o XP.
+    totalMinutosEstudo()
+      .then((minutos) => setXp(calcularNivel(minutos)))
+      .catch(() => setXp(false))
     contarFlashcardsParaHoje(hoje)
       .then(setRevisar)
       .catch(() => {})
@@ -336,6 +343,31 @@ export default function Hoje() {
             </div>
           )}
         </Cartao>
+
+        {/* Nível e progresso de XP. null = ainda carregando, false = deu erro: não mostra nível falso. */}
+        {xp !== null && xp !== false && (
+          <Cartao titulo="Nível" Icone={Flame} cor="text-accent bg-accent/15" link="/foco">
+            <div className="space-y-3">
+              <div className="flex items-center justify-between">
+                <p className="text-sm font-medium text-muted">Nível {xp.nivel}</p>
+                <span className="text-xs font-medium text-primary">
+                  {xp.xpNoNivel} / {xp.xpParaProximo} XP
+                </span>
+              </div>
+              <div className="w-full bg-line/60 rounded-full h-2">
+                <div
+                  className="bg-primary h-2 rounded-full"
+                  style={{
+                    width: `${Math.min(100, Math.round((xp.xpNoNivel / xp.xpParaProximo) * 100))}%`,
+                  }}
+                />
+              </div>
+              <p className="text-xs text-muted">
+                Faltam {xp.xpParaProximo - xp.xpNoNivel} XP para o próximo nível
+              </p>
+            </div>
+          </Cartao>
+        )}
       </motion.div>
     </div>
   )

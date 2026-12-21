@@ -146,6 +146,38 @@ export async function listarSessoes(desdeISO) {
   )
 }
 
+// ---------- XP: total de minutos de todo o histórico ----------
+// Soma duracao_min de todas as sessoes_estudo do usuário.
+// O Supabase devolve no máximo 1000 linhas por consulta, então busca em páginas
+// com .range() até não haver mais linhas. .order('id') garante que não repete nem
+// pula nenhuma linha entre páginas. Qualquer página com erro lança o erro (nunca
+// devolve soma parcial).
+export async function totalMinutosEstudo() {
+  let total = 0
+  let from = 0
+  const tamanhoPagina = 1000
+
+  while (true) {
+    const { data, error } = await supabase
+      .from('sessoes_estudo')
+      .select('duracao_min')
+      .order('id')
+      .range(from, from + tamanhoPagina - 1)
+
+    if (error) throw error
+    if (!data || data.length === 0) break
+
+    for (const { duracao_min } of data) {
+      total += duracao_min || 0
+    }
+
+    if (data.length < tamanhoPagina) break
+    from += tamanhoPagina
+  }
+
+  return total
+}
+
 // ---------- FLASHCARDS ----------
 export async function listarFlashcards() {
   return checar(await supabase.from('flashcards').select('*').order('criado_em', { ascending: false }))

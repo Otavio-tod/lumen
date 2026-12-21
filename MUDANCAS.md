@@ -19,6 +19,15 @@ Formato de cada entrada:
 
 ---
 
+## 2026-12-21 — Nível e XP na tela Hoje
+
+- **O que mudou:** a tela Hoje ganhou o cartão "Nível", com barra de progresso e quanto falta para o próximo nível. O XP soma os minutos de foco de todo o histórico.
+- **Arquivos alterados:** `src/lib/dados.js` (função `totalMinutosEstudo`), `src/pages/Hoje.jsx`
+- **Por que mudou:** mostrar na tela o XP calculado por `calcularNivel`.
+- **Como testar:** abrir a tela Hoje, conferir o cartão, trocar de aba e voltar (o cartão não deve sumir).
+- **Cuidados:** se a consulta falhar, só o cartão de nível some. Uma sessão que termina com a tela Hoje aberta só entra no XP ao entrar na tela de novo.
+- **Conferido:** build ok e paginação testada com um Supabase de mentira (0, 1000 e 2500 sessões, e erro). NÃO testado no navegador com dados reais.
+
 ## 2026-12-20 — Sistema de XP e nível (função calcularNivel)
 
 - **O que mudou:** novo arquivo `src/utils/xp.js` com a função exportada `calcularNivel(minutos)`, que converte minutos de foco em XP (1 minuto = 1 XP), devolve o nível atual, o XP já acumulado no nível e o XP necessário para o próximo nível (nível * 100). Minutos inválidos ou negativos valem 0 e são arredondados para baixo.
