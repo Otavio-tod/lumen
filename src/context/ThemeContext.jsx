@@ -12,7 +12,7 @@ export function ThemeProvider({ children }) {
     function aplicar() {
       const escuro = tema === 'escuro' || (tema === 'sistema' && midiaEscura.matches)
       document.documentElement.dataset.theme = escuro ? 'dark' : 'light'
-      document.querySelector('meta[name="theme-color"]')?.setAttribute('content', escuro ? '#101312' : '#F2F1EC')
+      document.querySelector('meta[name="theme-color"]')?.setAttribute('content', escuro ? '#121020' : '#F5F3FF')
     }
     aplicar()
     salvar('lumen-tema', tema)

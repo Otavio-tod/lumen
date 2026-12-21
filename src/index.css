@@ -13,44 +13,65 @@
   --color-success: var(--success);
   --color-warning: var(--warning);
   --color-danger: var(--danger);
-  --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-sans: "Nunito Variable", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
 }
 
 /* Modo claro */
 :root {
-  --bg: #F2F1EC;
-  --card: #FFFEFB;
-  --fg: #171A19;
-  --muted: #5A615E;
-  --line: #DEDCD3;
-  --primary: #0B6E67;      /* verde-petróleo: a cor do Lumen */
+  --bg: #F5F3FF;
+  --card: #FFFFFF;
+  --fg: #1C1830;
+  --muted: #5E5975;
+  --line: #E3DEF5;
+  --primary: #5B3FD6;      /* violeta: a cor principal */
   --on-primary: #FFFFFF;   /* texto em cima da cor principal */
   --accent: #8A5A00;       /* âmbar: a "luz" */
   --success: #1C7C45;
-  --warning: #A94F00;
-  --danger: #C42B1C;
-  --glass: rgba(255, 254, 251, 0.78);
-  --sombra: 0 1px 2px rgba(0, 0, 0, 0.04), 0 8px 24px rgba(0, 0, 0, 0.06);
+  --warning: #B04A00;
+  --danger: #C8265A;
+  --glass: rgba(255, 255, 255, 0.78);
+  --sombra: 0 1px 2px rgba(50, 30, 110, 0.05), 0 10px 28px rgba(70, 45, 160, 0.10);
   color-scheme: light;
 }
 
 /* Modo escuro */
 :root[data-theme="dark"] {
-  --bg: #101312;
-  --card: #1A1F1D;
-  --fg: #ECEFEA;
-  --muted: #9AA49F;
-  --line: #2D3532;
-  --primary: #4FD1BC;
-  --on-primary: #06201D;
-  --accent: #F0BC55;
+  --bg: #121020;
+  --card: #1C1930;
+  --fg: #EFEDFA;
+  --muted: #A8A3C4;
+  --line: #322D4F;
+  --primary: #AB9BFF;
+  --on-primary: #17103A;
+  --accent: #FFC45C;
   --success: #5CD68A;
   --warning: #FFA45C;
-  --danger: #FF7A6E;
-  --glass: rgba(26, 31, 29, 0.78);
-  --sombra: 0 1px 2px rgba(0, 0, 0, 0.3), 0 8px 24px rgba(0, 0, 0, 0.35);
+  --danger: #FF7AA2;
+  --glass: rgba(28, 25, 48, 0.78);
+  --sombra: 0 1px 2px rgba(0, 0, 0, 0.3), 0 10px 28px rgba(0, 0, 0, 0.35);
   color-scheme: dark;
 }
+
+/* Cartão de nível: degradê vivo, com texto branco nos dois modos */
+.nivel { background: linear-gradient(120deg, #5B3FD6, #8B2FB0 50%, #B5306B); }
+
+/* Cada cartão da tela Hoje ganha um leve tom da sua cor */
+.cartao-cor { --tom: var(--primary); background: linear-gradient(155deg, color-mix(in srgb, var(--tom) 13%, var(--card)), var(--card) 65%); }
+.text-primary-tom { --tom: var(--primary); }
+.text-warning-tom { --tom: var(--warning); }
+.text-accent-tom { --tom: #E09A10; }
+.text-danger-tom { --tom: var(--danger); }
+
+/* Manchas de cor bem suaves no fundo do site */
+body {
+  background-image:
+    radial-gradient(60rem 40rem at 100% 0%, color-mix(in srgb, #8B5CF6 14%, transparent), transparent 70%),
+    radial-gradient(50rem 40rem at 0% 100%, color-mix(in srgb, #14B8A6 13%, transparent), transparent 70%);
+  background-attachment: fixed;
+}
+
+/* Títulos mais fortes, com cara própria */
+h1, h2 { font-weight: 800 !important; letter-spacing: -0.01em; }
 
 html, body {
   background: var(--bg);

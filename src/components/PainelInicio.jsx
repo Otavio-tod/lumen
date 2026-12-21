@@ -9,7 +9,7 @@ import { ler, salvar } from '../lib/armazenamento'
 // Destaque do topo: uma única sugestão do que fazer agora (âmbar)
 export function ProximoPasso({ passo }) {
   const classe =
-    'mt-4 inline-flex items-center gap-2 rounded-xl bg-warning px-4 py-2.5 text-sm font-medium text-black'
+    'mt-4 inline-flex items-center gap-2 rounded-xl bg-warning px-4 py-2.5 text-sm font-medium text-on-primary'
   const conteudo = (
     <>
       {passo.botao} <ArrowRight size={16} />

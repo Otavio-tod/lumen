@@ -25,6 +25,7 @@ import { usePomodoro } from '../context/PomodoroContext'
 import { ProximoPasso, PrimeirosPassos, EstanteMaterias, SemanaDeLuz, MetaSemanal} from '../components/PainelInicio'
 import { useGuardado } from '../lib/guardado'
 import { Lume } from '../components/Lume'
+import { NivelCard } from '../components/NivelCard'
 
 function saudacao() {
   const hora = new Date().getHours()
@@ -205,6 +206,9 @@ export default function Hoje() {
         <Lume tamanho={96} brilho={pctMeta === undefined ? undefined : pctMeta / 100} contexto={contextoLume} />
       </div>
 
+      {/* null = carregando, false = deu erro: nesses casos não mostra nível falso */}
+      {xp && <NivelCard xp={xp} />}
+
       {carregado ? (
         <>
           <ProximoPasso passo={proximoPasso()} />
@@ -344,30 +348,6 @@ export default function Hoje() {
           )}
         </Cartao>
 
-        {/* Nível e progresso de XP. null = ainda carregando, false = deu erro: não mostra nível falso. */}
-        {xp !== null && xp !== false && (
-          <Cartao titulo="Nível" Icone={Flame} cor="text-accent bg-accent/15" link="/foco">
-            <div className="space-y-3">
-              <div className="flex items-center justify-between">
-                <p className="text-sm font-medium text-muted">Nível {xp.nivel}</p>
-                <span className="text-xs font-medium text-primary">
-                  {xp.xpNoNivel} / {xp.xpParaProximo} XP
-                </span>
-              </div>
-              <div className="w-full bg-line/60 rounded-full h-2">
-                <div
-                  className="bg-primary h-2 rounded-full"
-                  style={{
-                    width: `${Math.min(100, Math.round((xp.xpNoNivel / xp.xpParaProximo) * 100))}%`,
-                  }}
-                />
-              </div>
-              <p className="text-xs text-muted">
-                Faltam {xp.xpParaProximo - xp.xpNoNivel} XP para o próximo nível
-              </p>
-            </div>
-          </Cartao>
-        )}
       </motion.div>
     </div>
   )
@@ -375,7 +355,11 @@ export default function Hoje() {
 
 function Cartao({ titulo, Icone, cor, link, children }) {
   return (
-    <motion.div variants={entrada} className="sombra rounded-2xl border border-line bg-card p-5">
+    <motion.div
+      variants={entrada}
+      whileHover={{ y: -3 }}
+      className={`cartao-cor sombra rounded-2xl border border-line p-5 ${cor.split(' ')[0]}-tom`}
+    >
       <div className="mb-4 flex items-center gap-3">
         <div className={`flex h-9 w-9 items-center justify-center rounded-xl ${cor}`}>
           <Icone size={18} />

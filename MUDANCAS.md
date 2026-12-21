@@ -19,6 +19,16 @@ Formato de cada entrada:
 
 ---
 
+## 2026-12-21 — Visual mais colorido na tela Hoje
+
+- **O que mudou:** cores novas (violeta no lugar do verde-petróleo, nos modos claro e escuro), fundo com manchas suaves, cartão de nível em destaque com título por faixa de nível, barra animada e botão "Ganhar XP", cartões com tom próprio que sobem ao passar o mouse.
+- **Arquivos alterados:** `src/components/NivelCard.jsx` (novo), `src/pages/Hoje.jsx`, `src/index.css`, `src/components/PainelInicio.jsx`, `src/context/ThemeContext.jsx`, `index.html`, `vite.config.js`
+- **Letras e ícones:** fonte Nunito no site inteiro (pacote `@fontsource-variable/nunito`), títulos mais fortes e medalhas em SVG para os cinco níveis (`src/components/IconeNivel.jsx`; muda também `src/main.jsx` e os `package*.json`).
+- **Por que mudou:** o site estava sem cor e o nível muito simples.
+- **Como testar:** abrir a tela Hoje nos temas claro e escuro, no computador e no celular.
+- **Cuidados:** as cores valem para o site inteiro. O Lume e o ícone continuam verdes.
+- **Conferido:** build ok e fotos da tela Hoje com dados de exemplo (computador claro e celular escuro). NÃO testado com dados reais nem nas outras telas.
+
 ## 2026-12-21 — Nível e XP na tela Hoje
 
 - **O que mudou:** a tela Hoje ganhou o cartão "Nível", com barra de progresso e quanto falta para o próximo nível. O XP soma os minutos de foco de todo o histórico.
