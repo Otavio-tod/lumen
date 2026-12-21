@@ -1,3 +1,4 @@
+import { usePreferencias } from '../lib/preferencias'
 /**
  * @file Lume, o vaga-lume mascote do Lumen.
  *
@@ -36,7 +37,13 @@ const SONO_APOS_MS = 3 * 60 * 1000 // sem mexer em nada por 3 min: ele cochila
  * @example
  * <Lume tamanho={96} brilho={0.8} contexto={{ minutosHoje: 42, pendentes: 3 }} />
  */
-export function Lume({ tamanho = 120, brilho, contexto }) {
+// Só desenha o Lume se ele estiver ligado nas Configurações
+export function Lume(props) {
+  const { lume } = usePreferencias()
+  return lume ? <LumeVivo {...props} /> : null
+}
+
+function LumeVivo({ tamanho = 120, brilho, contexto }) {
   const [balao, setBalao] = useState(null) // frase no balão (null = fechado)
   const [feliz, setFeliz] = useState(false)
   const [pulando, setPulando] = useState(false)

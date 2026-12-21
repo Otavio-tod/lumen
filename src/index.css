@@ -52,6 +52,21 @@
   color-scheme: dark;
 }
 
+/* Cores que a pessoa pode escolher nas Configurações (violeta é o padrão) */
+:root[data-cor="azul"] { --primary: #1D5FD1; }
+:root[data-theme="dark"][data-cor="azul"] { --primary: #8AB4FF; --on-primary: #0A1A3A; }
+:root[data-cor="verde"] { --primary: #0B6E67; }
+:root[data-theme="dark"][data-cor="verde"] { --primary: #4FD1BC; --on-primary: #06201D; }
+:root[data-cor="rosa"] { --primary: #B5306B; }
+:root[data-theme="dark"][data-cor="rosa"] { --primary: #FF8FC0; --on-primary: #3A0A22; }
+
+/* "Menos animações" ligado */
+:root[data-calmo="sim"] *, :root[data-calmo="sim"] *::before, :root[data-calmo="sim"] *::after {
+  animation-duration: 0.01ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.01ms !important;
+}
+
 /* Cartão de nível: degradê vivo, com texto branco nos dois modos */
 .nivel { background: linear-gradient(120deg, #5B3FD6, #8B2FB0 50%, #B5306B); }
 

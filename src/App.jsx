@@ -5,6 +5,7 @@ import { AuthProvider, useAuth } from './context/AuthContext'
 import { ThemeProvider } from './context/ThemeContext'
 import { ToastProvider } from './context/ToastContext'
 import { supabaseConfigurado } from './lib/supabase'
+import { usePreferencias } from './lib/preferencias'
 import ConfigFaltando from './pages/ConfigFaltando'
 
 // lazy = cada página só é baixada quando você abre ela (primeiro carregamento mais rápido)
@@ -19,6 +20,8 @@ const Calendario = lazy(() => import('./pages/Calendario'))
 const Flashcards = lazy(() => import('./pages/Flashcards'))
 const Foco = lazy(() => import('./pages/Foco'))
 const Arquivos = lazy(() => import('./pages/Arquivos'))
+const Configuracoes = lazy(() => import('./pages/Configuracoes'))
+const Baixar = lazy(() => import('./pages/Baixar'))
 
 function TelaCarregando() {
   return (
@@ -48,6 +51,8 @@ function Rotas() {
             <Route path="flashcards" element={<Flashcards />} />
             <Route path="foco" element={<Foco />} />
             <Route path="arquivos" element={<Arquivos />} />
+            <Route path="configuracoes" element={<Configuracoes />} />
+            <Route path="baixar" element={<Baixar />} />
             <Route path="*" element={<Navigate to="/" replace />} />
           </Route>
         </Routes>
@@ -57,9 +62,10 @@ function Rotas() {
 }
 
 export default function App() {
+  const { calmo } = usePreferencias()
   return (
     // reducedMotion="user": se o sistema pedir menos movimento, as animações desligam
-    <MotionConfig reducedMotion="user">
+    <MotionConfig reducedMotion={calmo ? 'always' : 'user'}>
       <ThemeProvider>
         {!supabaseConfigurado ? (
           <ConfigFaltando />

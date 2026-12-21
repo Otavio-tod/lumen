@@ -19,6 +19,15 @@ Formato de cada entrada:
 
 ---
 
+## 2026-12-21 — Configurações e Baixar app
+
+- **O que mudou:** telas novas "Configurações" (tema, cor principal, menos animações, mostrar o Lume, meta semanal, nome, senha, cópia offline) e "Baixar app" (botão de instalar e passo a passo). Acesso pelos três pontinhos no computador e pelo "Mais" no celular.
+- **Arquivos alterados:** `src/pages/Configuracoes.jsx`, `src/pages/Baixar.jsx`, `src/components/Bloco.jsx`, `src/lib/preferencias.js`, `src/lib/instalar.js` (novos); `App.jsx`, `main.jsx`, `Sidebar.jsx`, `BottomNav.jsx`, `Lume.jsx`, `index.css`
+- **Por que mudou:** instalar como app e deixar a pessoa ajustar o site.
+- **Como testar:** abrir as duas telas, trocar a cor e o tema, desligar o Lume, instalar.
+- **Cuidados:** o botão de instalar só aparece quando o navegador libera. Preferências ficam salvas em cada aparelho.
+- **Conferido:** build ok e telas abertas com dados de exemplo. NÃO testado: instalação em aparelho real, troca de nome e de senha no Supabase de verdade.
+
 ## 2026-12-21 — Segurança
 
 - **O que mudou:** cabeçalhos de segurança ligados (vieram do branch `vercel-seguranca`, agora bloqueando de verdade); cópia offline apagada quando a sessão acaba; SVG recusado no envio; limites de tamanho e tipo no `banco.sql`; novo `SEGURANCA.md`.

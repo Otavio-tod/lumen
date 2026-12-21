@@ -1,6 +1,7 @@
-import { NavLink } from 'react-router-dom'
+import { useState } from 'react'
+import { Link, NavLink } from 'react-router-dom'
 import { motion } from 'motion/react'
-import { PanelLeftClose, LogOut, Search } from 'lucide-react'
+import { PanelLeftClose, LogOut, Search, Ellipsis, Download, Settings } from 'lucide-react'
 import { PAGINAS } from '../lib/navegacao'
 import { SeletorTema } from './SeletorTema'
 import { MiniPomodoro } from './MiniPomodoro'
@@ -14,6 +15,7 @@ export function Sidebar({ aberta, onFechar, onSair }) {
   const abrirBusca = useBusca()
   const { pendentes } = useNotificacoes()
   const nome = user?.user_metadata?.nome || user?.email
+  const [menu, setMenu] = useState(false) // menu dos três pontinhos
 
   return (
     <motion.aside
@@ -28,6 +30,25 @@ export function Sidebar({ aberta, onFechar, onSair }) {
         <div className="flex items-center gap-2">
           <img src="/icone.svg" alt="" className="h-7 w-7" />
           <span className="text-[15px] font-semibold">Lumen</span>
+        </div>
+        <div className="relative ml-auto">
+          <button
+            onClick={() => setMenu((v) => !v)}
+            className="rounded-lg p-1.5 text-muted hover:bg-line/60 hover:text-fg"
+            aria-label="Mais opções"
+            aria-expanded={menu}
+          >
+            <Ellipsis size={18} />
+          </button>
+          {menu && (
+            <div className="sombra absolute right-0 top-9 z-10 w-44 rounded-xl border border-line bg-card p-1">
+              {[['/baixar', 'Baixar app', Download], ['/configuracoes', 'Configurações', Settings]].map(([to, label, Icone]) => (
+                <Link key={to} to={to} onClick={() => setMenu(false)} className="flex items-center gap-2 rounded-lg px-3 py-2 text-sm hover:bg-line/50">
+                  <Icone size={16} /> {label}
+                </Link>
+              ))}
+            </div>
+          )}
         </div>
         <button
           onClick={onFechar}

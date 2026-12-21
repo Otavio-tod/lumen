@@ -1,14 +1,18 @@
 import { useState } from 'react'
 import { NavLink, useLocation } from 'react-router-dom'
 import { AnimatePresence, motion } from 'motion/react'
-import { Ellipsis, LogOut, Search } from 'lucide-react'
+import { Ellipsis, LogOut, Search, Download, Settings } from 'lucide-react'
 import { useBusca } from '../context/BuscaContext'
 import { useNotificacoes } from '../context/NotificacoesContext'
 import { PAGINAS, ATALHOS_CELULAR } from '../lib/navegacao'
 import { SeletorTema } from './SeletorTema'
 
 const atalhos = PAGINAS.filter((p) => ATALHOS_CELULAR.includes(p.to))
-const resto = PAGINAS.filter((p) => !ATALHOS_CELULAR.includes(p.to))
+const resto = [
+  ...PAGINAS.filter((p) => !ATALHOS_CELULAR.includes(p.to)),
+  { to: '/baixar', label: 'Baixar app', icone: Download },
+  { to: '/configuracoes', label: 'Configurações', icone: Settings },
+]
 
 // Barra de baixo estilo iPhone (só no celular) + gaveta "Mais" que dá pra arrastar pra fechar
 export function BottomNav({ onSair }) {
