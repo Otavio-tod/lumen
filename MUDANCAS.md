@@ -19,6 +19,17 @@ Formato de cada entrada:
 
 ---
 
+## 2026-12-23 — Etapa D: abas para as colunas de Tarefas no celular
+
+- **O que mudou:** no celular (abaixo de `md`, 768 px) aparece uma barra com 3 abas (A fazer, Fazendo, Feito) e a contagem de cada uma, acima do quadro. Tocar numa aba rola até a coluna; deslizar o dedo muda a aba destacada sozinha (usa `IntersectionObserver`, que só observa). No PC nada muda: as abas ficam escondidas e as 3 colunas continuam lado a lado.
+- **Arquivos alterados:** `src/pages/Tarefas.jsx`
+- **Por que mudou:** no celular não era óbvio que existiam mais colunas ao lado.
+- **Como testar:** abrir Tarefas no celular, tocar em "Feito", deslizar de volta e ver a aba mudar. Arrastar um cartão no PC.
+- **Cuidados:** o `dnd-kit` (arrastar cartões) não foi alterado. A única mudança na coluna foi o atributo `data-coluna`. A rolagem das abas respeita "reduzir movimento" do sistema.
+- **Conferido:** lint sem avisos novos e 0 erros, build ok, abas com 40 px de altura, aba certa ao tocar e ao deslizar (360 e 390 px), sem barra horizontal na página, 0 erros no console, arrastar com o mouse no PC ainda move o cartão. NÃO testado arrastar com o dedo em celular de verdade.
+
+---
+
 ## 2026-12-23 — Etapa C: cards de matéria mais baixos no celular
 
 - **O que mudou:** no celular (abaixo de `sm`, 640 px) o card de matéria passou de 203 px para 135 px de altura. Ícone, nome com a contagem e os botões Editar/Excluir ficam numa linha só (grade de 3 colunas). Padding do card 20 → 16 px e espaço acima de "+ Tarefa" menor. Do `sm` para cima o card é igual ao de antes.

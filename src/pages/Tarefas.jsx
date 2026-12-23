@@ -50,6 +50,8 @@ export default function Tarefas() {
   const [limparAberto, setLimparAberto] = useState(false)
   const [filtro, setFiltro] = useState(null) // id da matéria (null = todas)
   const antesDoArraste = useRef(null)
+  const faixaRef = useRef(null) // a faixa que rola pro lado no celular (onde ficam as 3 colunas)
+  const [colAtiva, setColAtiva] = useState('a_fazer') // coluna que está aparecendo no celular (aba destacada)
   const pomo = usePomodoro()
   const navegar = useNavigate()
 
@@ -64,6 +66,33 @@ export default function Tarefas() {
         avisar('Não consegui carregar as tarefas', 'erro')
       })
   }, [avisar])
+
+  // Celular: descobre qual coluna está no meio da tela enquanto a pessoa desliza, pra destacar a aba certa.
+  // O IntersectionObserver só observa (não mexe em nada), então o arrastar do dnd-kit não é afetado.
+  const carregado = tarefas !== null
+  useEffect(() => {
+    const faixa = faixaRef.current
+    if (!carregado || !faixa || typeof IntersectionObserver === 'undefined') return
+    const observador = new IntersectionObserver(
+      (entradas) => {
+        for (const e of entradas) {
+          if (e.isIntersecting) setColAtiva(e.target.dataset.coluna)
+        }
+      },
+      { root: faixa, threshold: 0.6 }, // a coluna conta como "ativa" quando 60% dela aparece
+    )
+    faixa.querySelectorAll('[data-coluna]').forEach((el) => observador.observe(el))
+    return () => observador.disconnect()
+  }, [carregado])
+
+  // Clicar numa aba rola a faixa até a coluna (sem animação se a pessoa pediu menos movimento no sistema)
+  const irParaColuna = (id) => {
+    const el = faixaRef.current?.querySelector(`[data-coluna="${id}"]`)
+    if (!el) return
+    const reduzir = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    el.scrollIntoView({ behavior: reduzir ? 'auto' : 'smooth', inline: 'center', block: 'nearest' })
+    setColAtiva(id)
+  }
 
   const materiaPorId = useMemo(() => Object.fromEntries(materias.map((m) => [m.id, m])), [materias])
   const colunaDe = (id) => (ehColuna(id) ? id : tarefas.find((t) => t.id === id)?.status)
@@ -263,8 +292,26 @@ export default function Tarefas() {
             setTarefas(antesDoArraste.current)
           }}
         >
+          {/* Abas só no celular (somem do md pra cima): mostram qual coluna está na tela e levam até ela */}
+          <div role="tablist" aria-label="Colunas de tarefas" className="mt-6 flex gap-1 rounded-xl bg-line/35 p-1 md:hidden">
+            {COLUNAS.map((col) => (
+              <button
+                key={col.id}
+                role="tab"
+                aria-selected={colAtiva === col.id}
+                onClick={() => irParaColuna(col.id)}
+                className={`flex min-h-10 flex-1 items-center justify-center gap-1.5 rounded-lg text-sm font-medium transition-colors ${colAtiva === col.id ? 'bg-card text-fg shadow-sm' : 'text-muted'}`}
+              >
+                {col.nome}
+                <span className="text-xs tabular-nums text-muted">
+                  {visiveis.filter((t) => t.status === col.id).length}
+                </span>
+              </button>
+            ))}
+          </div>
+
           {/* No celular as colunas rolam pro lado; no computador ficam lado a lado */}
-          <div className="-mx-4 mt-6 flex snap-x snap-mandatory gap-4 overflow-x-auto px-4 pb-2 md:mx-0 md:grid md:grid-cols-3 md:overflow-visible md:px-0">
+          <div ref={faixaRef} className="-mx-4 mt-3 flex snap-x snap-mandatory gap-4 overflow-x-auto px-4 pb-2 md:mx-0 md:mt-6 md:grid md:grid-cols-3 md:overflow-visible md:px-0">
             {COLUNAS.map((col) => (
               <Coluna
                 key={col.id}
@@ -320,6 +367,7 @@ function Coluna({ coluna, tarefas, materiaPorId, onAbrir, onCriar, onLimpar, onC
   return (
     <section
       ref={setNodeRef}
+      data-coluna={coluna.id}
       className={`flex w-[82vw] max-w-sm shrink-0 snap-center flex-col rounded-2xl p-2 transition-colors md:w-auto md:max-w-none ${isOver ? 'bg-primary/8' : 'bg-line/35'}`}
     >
       <header className="flex items-center gap-2 px-2 py-1.5">
