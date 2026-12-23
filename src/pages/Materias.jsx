@@ -172,7 +172,7 @@ export default function Materias() {
                         e.stopPropagation() // não abrir a matéria ao clicar no lápis
                         setEditando(m)
                       }}
-                      className="rounded-lg p-1.5 text-muted hover:bg-line/60 hover:text-fg"
+                      className="rounded-lg p-1.5 text-muted hover:bg-line/60 hover:text-fg max-md:p-3"
                       title="Editar"
                     >
                       <Pencil size={16} />
@@ -182,7 +182,7 @@ export default function Materias() {
                         e.stopPropagation()
                         setApagando(m)
                       }}
-                      className="rounded-lg p-1.5 text-muted hover:bg-line/60 hover:text-danger"
+                      className="rounded-lg p-1.5 text-muted hover:bg-line/60 hover:text-danger max-md:p-3"
                       title="Excluir"
                     >
                       <Trash2 size={16} />

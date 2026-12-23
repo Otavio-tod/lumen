@@ -49,7 +49,7 @@ export function BarraFerramentas({ editor, onCriarCard }) {
   const c = () => editor.chain().focus()
 
   return (
-    <div className="vidro sticky top-0 z-10 -mx-1 flex flex-wrap items-center gap-0.5 rounded-xl border border-line px-1 py-1">
+    <div className="vidro sticky top-0 z-10 -mx-1 flex flex-wrap items-center gap-0.5 rounded-xl border border-line px-1 py-1 max-md:flex-nowrap max-md:overflow-x-auto max-md:[scrollbar-width:none] max-md:[&::-webkit-scrollbar]:hidden">
       <Botao
         ativo={e.h1}
         onClick={() => c().toggleHeading({ level: 1 }).run()}
@@ -89,7 +89,7 @@ export function BarraFerramentas({ editor, onCriarCard }) {
         <select
           value={e.linguagem}
           onChange={(ev) => c().updateAttributes('codeBlock', { language: ev.target.value }).run()}
-          className="rounded-lg border border-line bg-card px-2 py-1 text-xs font-medium"
+          className="rounded-lg border border-line bg-card px-2 py-1 text-xs font-medium shrink-0 max-md:min-h-10"
           title="Linguagem do código"
         >
           {LINGUAGENS.map((l) => (
@@ -121,11 +121,11 @@ export function BarraFerramentas({ editor, onCriarCard }) {
           onCriarCard(editor.state.doc.textBetween(from, to, ' ').trim())
         }}
         title="Criar flashcard com o texto selecionado"
-        className="flex items-center gap-1 rounded-lg px-2 py-1.5 text-xs font-medium text-accent hover:bg-accent/10"
+        className="flex items-center gap-1 rounded-lg px-2 py-1.5 text-xs font-medium text-accent hover:bg-accent/10 shrink-0 max-md:min-h-10"
       >
         <Layers size={16} /> <span className="hidden sm:inline">Flashcard</span>
       </button>
-      <div className="ml-auto flex">
+      <div className="ml-auto flex shrink-0">
         <Botao desligado={!e.podeDesfazer} onClick={() => c().undo().run()} titulo="Desfazer (Ctrl+Z)" Icone={Undo2} />
         <Botao desligado={!e.podeRefazer} onClick={() => c().redo().run()} titulo="Refazer (Ctrl+Y)" Icone={Redo2} />
       </div>
@@ -144,7 +144,7 @@ function Botao({ ativo, desligado, onClick, titulo, Icone }) {
       title={titulo}
       aria-label={titulo}
       aria-pressed={ativo}
-      className={`rounded-lg p-1.5 transition-colors disabled:opacity-30 ${
+      className={`rounded-lg p-1.5 transition-colors disabled:opacity-30 shrink-0 max-md:p-3 ${
         ativo ? 'bg-primary/15 text-primary' : 'text-fg/70 hover:bg-line/60 hover:text-fg'
       }`}
     >
@@ -154,5 +154,5 @@ function Botao({ ativo, desligado, onClick, titulo, Icone }) {
 }
 
 function Separador() {
-  return <span className="mx-0.5 h-5 w-px bg-line" />
+  return <span className="mx-0.5 h-5 w-px bg-line shrink-0" />
 }

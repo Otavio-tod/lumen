@@ -126,7 +126,7 @@ export default function Login() {
 
           <div className="relative">
             <input
-              className={campo + ' pr-11'}
+              className={campo + ' pr-11 max-md:pr-12'}
               type={verSenha ? 'text' : 'password'}
               placeholder="Senha (mínimo 6)"
               value={senha}
@@ -138,7 +138,7 @@ export default function Login() {
             <button
               type="button"
               onClick={() => setVerSenha(!verSenha)}
-              className="absolute right-2 top-1/2 -translate-y-1/2 rounded-lg p-1.5 text-muted hover:text-fg"
+              className="absolute right-2 top-1/2 -translate-y-1/2 rounded-lg p-1.5 text-muted hover:text-fg max-md:flex max-md:size-10 max-md:items-center max-md:justify-center max-md:p-0"
               title={verSenha ? 'Esconder senha' : 'Mostrar senha'}
             >
               {verSenha ? <EyeOff size={18} /> : <Eye size={18} />}

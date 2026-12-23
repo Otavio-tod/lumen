@@ -11,7 +11,7 @@ export function ChipsMateria({ materias, valor, onMudar, rotuloVazio, className 
             type="button"
             aria-pressed={ativo}
             onClick={() => onMudar(m.id)}
-            className={`flex max-w-full items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-medium transition-colors ${
+            className={`flex max-w-full items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-medium transition-colors max-md:min-h-10 ${
               ativo ? 'border-primary bg-primary/12 text-primary' : 'border-line bg-card text-muted hover:text-fg'
             }`}
           >

@@ -196,10 +196,10 @@ export default function Calendario() {
         >
           Hoje
         </button>
-        <button onClick={() => navegarPeriodo(-1)} className="rounded-lg p-1.5 hover:bg-line/60" aria-label="Anterior">
+        <button onClick={() => navegarPeriodo(-1)} className="rounded-lg p-1.5 hover:bg-line/60 max-md:p-2.5" aria-label="Anterior">
           <ChevronLeft size={20} />
         </button>
-        <button onClick={() => navegarPeriodo(1)} className="rounded-lg p-1.5 hover:bg-line/60" aria-label="Próximo">
+        <button onClick={() => navegarPeriodo(1)} className="rounded-lg p-1.5 hover:bg-line/60 max-md:p-2.5" aria-label="Próximo">
           <ChevronRight size={20} />
         </button>
       </div>

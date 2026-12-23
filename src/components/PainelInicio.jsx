@@ -107,7 +107,7 @@ export function EstanteMaterias({ materias, tarefas, onFocar }) {
               </Link>
               <button
                 onClick={() => onFocar(m.id)}
-                className="mt-3 flex items-center justify-center gap-1 rounded-lg bg-primary/12 py-1.5 text-xs font-medium text-primary"
+                className="mt-3 flex items-center justify-center gap-1 rounded-lg bg-primary/12 py-1.5 text-xs font-medium text-primary max-md:min-h-10"
               >
                 <Play size={12} /> Focar
               </button>
