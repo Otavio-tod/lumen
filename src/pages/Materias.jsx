@@ -156,17 +156,20 @@ export default function Materias() {
                 exit={{ opacity: 0, scale: 0.95 }}
                 whileHover={{ y: -3 }}
                 onClick={() => navegar(`/notas?materia=${m.id}`)}
-                className="sombra group relative cursor-pointer overflow-hidden rounded-2xl border border-line bg-card p-5 transition-colors hover:border-primary/40"
+                className="sombra group relative cursor-pointer overflow-hidden rounded-2xl border border-line bg-card p-5 transition-colors hover:border-primary/40 max-sm:p-4"
               >
                 <div className="absolute inset-x-0 top-0 h-1.5" style={{ backgroundColor: m.cor }} />
-                <div className="flex items-start justify-between">
+                {/* No celular (abaixo de sm) o card fica mais baixo: ícone | nome e contagem | botões,
+                    tudo numa linha só (grade de 3 colunas). Do sm para cima, o layout continua o de antes. */}
+                <div className="max-sm:grid max-sm:grid-cols-[auto_1fr_auto] max-sm:items-center max-sm:gap-x-3">
+                <div className="flex items-start justify-between max-sm:contents">
                   <div
-                    className="flex h-11 w-11 items-center justify-center rounded-xl text-2xl"
+                    className="flex h-11 w-11 items-center justify-center rounded-xl text-2xl max-sm:row-span-2"
                     style={{ backgroundColor: m.cor + '55' }}
                   >
                     {m.emoji}
                   </div>
-                  <div className="flex gap-1 opacity-100 transition-opacity md:opacity-0 md:group-hover:opacity-100">
+                  <div className="flex gap-1 opacity-100 transition-opacity max-sm:col-start-3 max-sm:row-span-2 max-sm:row-start-1 md:opacity-0 md:group-hover:opacity-100">
                     <button
                       onClick={(e) => {
                         e.stopPropagation() // não abrir a matéria ao clicar no lápis
@@ -189,14 +192,15 @@ export default function Materias() {
                     </button>
                   </div>
                 </div>
-                <h2 className="mt-3 font-medium">{m.nome}</h2>
-                <p className="text-sm tabular-nums text-muted">
+                <h2 className="mt-3 font-medium max-sm:col-start-2 max-sm:row-start-1 max-sm:mt-0 max-sm:min-w-0 max-sm:truncate">{m.nome}</h2>
+                <p className="text-sm tabular-nums text-muted max-sm:col-start-2 max-sm:row-start-2 max-sm:min-w-0">
                   {contagem[m.id] || 0} {contagem[m.id] === 1 ? 'nota' : 'notas'} · {abertas(m.id)}{' '}
                   {abertas(m.id) === 1 ? 'tarefa aberta' : 'tarefas abertas'}
                 </p>
+                </div>
 
                 {/* Ações rápidas: o stopPropagation impede que o clique abra as notas */}
-                <div className="mt-4 border-t border-line pt-3" onClick={(e) => e.stopPropagation()}>
+                <div className="mt-4 border-t border-line pt-3 max-sm:mt-3" onClick={(e) => e.stopPropagation()}>
                   {anotando === m.id ? (
                     <form onSubmit={(e) => adicionarTarefa(e, m.id)}>
                       <input

@@ -19,6 +19,17 @@ Formato de cada entrada:
 
 ---
 
+## 2026-12-23 — Etapa C: cards de matéria mais baixos no celular
+
+- **O que mudou:** no celular (abaixo de `sm`, 640 px) o card de matéria passou de 203 px para 135 px de altura. Ícone, nome com a contagem e os botões Editar/Excluir ficam numa linha só (grade de 3 colunas). Padding do card 20 → 16 px e espaço acima de "+ Tarefa" menor. Do `sm` para cima o card é igual ao de antes.
+- **Arquivos alterados:** `src/pages/Materias.jsx`
+- **Por que mudou:** só cabiam 3 cards por tela no celular.
+- **Como testar:** abrir Matérias no celular (ou janela estreita) e comparar com a janela larga.
+- **Cuidados:** nomes muito longos aparecem cortados com "…" no celular. Os botões continuam com 40×40 px de área de toque.
+- **Conferido:** lint 29 avisos e 0 erros (igual ao `main`), build ok, altura medida em 360/390/639/640/1024/1366 px, sem barra horizontal, clique no card abre as notas, campo de "+ Tarefa" abre sem crescer o card. NÃO testado em celular de verdade.
+
+---
+
 ## 2026-12-21 — Foto de perfil, bio e tema só nas Configurações
 
 - **O que mudou:** foto de perfil e bio em Configurações; a foto aparece na barra lateral. O seletor de tema saiu do menu e ficou só em Configurações.
