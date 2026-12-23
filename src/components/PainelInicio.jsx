@@ -88,7 +88,9 @@ export function EstanteMaterias({ materias, tarefas, onFocar }) {
   return (
     <section className="mt-6">
       <h2 className="font-medium">Suas matérias</h2>
-      <div className="-mx-4 mt-3 flex gap-3 overflow-x-auto px-4 pb-2 md:mx-0 md:px-0">
+      {/* A faixa que rola corta tudo que passa da borda, inclusive a sombra dos cards (ela desce uns 38 px).
+            Por isso tem folga em cima e embaixo (pt/pb) e uma margem negativa igual, pra não mudar o espaçamento da página. */}
+      <div className="-mx-4 -mb-8 mt-1 flex gap-3 overflow-x-auto px-4 pb-10 pt-2 md:-mx-3 md:px-3">
         {materias.map((m) => {
           const pendentes = tarefas.filter((t) => t.materia_id === m.id && t.status !== 'feito').length
           return (

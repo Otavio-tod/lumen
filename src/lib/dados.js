@@ -71,18 +71,27 @@ export async function ultimaNota() {
 
 // Busca do Ctrl+K: procura no título e no texto
 export async function pesquisarNotas(termo) {
-  // Tira caracteres que confundem o filtro do Supabase
+  // Tira caracteres que confundem a busca
   const limpo = termo.replace(/[,()%*\\:"]/g, ' ').trim()
   if (!limpo) return []
-  return checar(
-    await supabase
-      .from('notas')
-      .select('id, titulo, texto, materia_id')
-      .is('excluida_em', null)
-      .or(`titulo.ilike.%${limpo}%,texto.ilike.%${limpo}%`)
-      .order('atualizado_em', { ascending: false })
-      .limit(8),
-  )
+
+  // Duas buscas simples (uma no título, outra no texto) em vez de um .or() com texto montado à mão:
+  // assim o que a pessoa digita nunca vira parte da "sintaxe" do filtro, só o valor procurado.
+  const buscarEm = async (coluna) =>
+    checar(
+      await supabase
+        .from('notas')
+        .select('id, titulo, texto, materia_id, atualizado_em')
+        .is('excluida_em', null)
+        .ilike(coluna, `%${limpo}%`)
+        .order('atualizado_em', { ascending: false })
+        .limit(8),
+    )
+  const [porTitulo, porTexto] = await Promise.all([buscarEm('titulo'), buscarEm('texto')])
+
+  // Junta as duas listas sem repetir a mesma nota, mais recentes primeiro, no máximo 8
+  const unicas = new Map([...porTitulo, ...porTexto].map((n) => [n.id, n]))
+  return [...unicas.values()].sort((x, y) => (x.atualizado_em < y.atualizado_em ? 1 : -1)).slice(0, 8)
 }
 
 // Quantas notas cada matéria tem: { idDaMateria: 3, ... }

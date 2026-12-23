@@ -19,6 +19,20 @@ Formato de cada entrada:
 
 ---
 
+## 2026-12-23 — Extras: sombra do carrossel, check de concluir maior e busca mais segura
+
+- **O que mudou:**
+  1. **Sombra do carrossel "Suas matérias" (Hoje):** a faixa que rola cortava a sombra dos cards com uma linha reta embaixo. Ganhou folga em cima e embaixo, com margem negativa igual, então o espaçamento da página não muda.
+  2. **Check de concluir tarefa (Hoje e Foco):** no celular o círculo continua com 20 px, mas a área que reage ao toque passou para uns 40×34 px (elemento `before` invisível) e o espaço entre as linhas aumentou. No PC nada mudou.
+  3. **Busca do Ctrl+K:** em vez de um `.or()` com o texto digitado montado dentro do filtro, agora são duas buscas simples (`.ilike` no título e `.ilike` no texto), juntadas sem repetir, mais recentes primeiro, máximo 8.
+- **Arquivos alterados:** `src/components/PainelInicio.jsx`, `src/pages/Hoje.jsx`, `src/pages/Foco.jsx`, `src/lib/dados.js`
+- **Por que mudou:** acabamento visual, botão difícil de tocar e deixar a busca sem nenhum texto do usuário na sintaxe do filtro.
+- **Como testar:** Hoje no celular (rolar o carrossel e ver a sombra), tocar um pouco ao lado do círculo de uma tarefa, e buscar uma palavra de uma nota no Ctrl+K.
+- **Cuidados:** a busca agora faz 2 pedidos ao banco em vez de 1 (a regra `so_o_dono` continua valendo nos dois). Linhas muito juntas podem disputar o toque nas bordas da área.
+- **Conferido:** lint 29 avisos e 0 erros (igual ao `main`), build ok. Sombra comparada antes/depois por imagem e altura da página igual. Check testado por ponto de toque (40 px de largura no celular, PC igual). Busca: 2 pedidos, sem `or=`, nota encontrada, 0 erros. NÃO testado no Supabase real nem em celular de verdade.
+
+---
+
 ## 2026-12-23 — Etapa D: abas para as colunas de Tarefas no celular
 
 - **O que mudou:** no celular (abaixo de `md`, 768 px) aparece uma barra com 3 abas (A fazer, Fazendo, Feito) e a contagem de cada uma, acima do quadro. Tocar numa aba rola até a coluna; deslizar o dedo muda a aba destacada sozinha (usa `IntersectionObserver`, que só observa). No PC nada muda: as abas ficam escondidas e as 3 colunas continuam lado a lado.

@@ -182,12 +182,13 @@ function TarefasDoFoco({ materiaId }) {
       {lista.length === 0 ? (
         <p className="mt-3 text-sm text-muted">Nada pendente aqui. Crie uma tarefa pra saber o que estudar.</p>
       ) : (
-        <ul className="mt-3 space-y-2">
+        <ul className="mt-3 space-y-2 max-md:space-y-3">
           {lista.slice(0, 4).map((t) => (
             <li key={t.id} className="flex items-center gap-2.5 text-sm">
+              {/* No celular o círculo continua com 20 px, mas o 'before' aumenta a área que reage ao toque (≈40×36 px) */}
               <button
                 onClick={() => concluir(t)}
-                className="group flex h-5 w-5 shrink-0 items-center justify-center rounded-full border-2 border-muted/50 hover:border-success"
+                className="group relative flex h-5 w-5 shrink-0 items-center justify-center rounded-full border-2 border-muted/50 hover:border-success max-md:before:absolute max-md:before:-inset-x-3 max-md:before:-inset-y-2.5"
                 aria-label={'Concluir ' + t.titulo}
               >
                 <Check size={12} className="text-success opacity-0 group-hover:opacity-100" />
