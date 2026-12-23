@@ -246,7 +246,7 @@ export default function Tarefas() {
       )}
 
       {tarefas === null ? (
-        <div className="mt-6 grid gap-4 md:grid-cols-3">
+        <div className="mt-6 grid grid-cols-1 gap-4 md:grid-cols-3">
           {[1, 2, 3].map((i) => (
             <Skeleton key={i} className="h-64" />
           ))}

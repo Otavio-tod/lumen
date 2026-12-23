@@ -58,7 +58,7 @@ export function PrimeirosPassos({ passos }) {
           {feitos} de {passos.length}
         </span>
       </div>
-      <div className="mt-3 grid gap-2 sm:grid-cols-2">
+      <div className="mt-3 grid grid-cols-1 gap-2 sm:grid-cols-2">
         {passos.map((p) => (
           <Link
             key={p.nome}
@@ -95,7 +95,7 @@ export function EstanteMaterias({ materias, tarefas, onFocar }) {
             <motion.div
               key={m.id}
               whileHover={{ y: -3 }}
-              className="sombra flex w-44 shrink-0 flex-col rounded-2xl border border-line bg-card p-4"
+              className="sombra flex w-44 shrink-0 flex-col rounded-2xl border border-line bg-card p-4 transition-colors hover:border-primary/40"
               style={{ borderTop: `3px solid ${m.cor}` }}
             >
               <Link to={`/notas?materia=${m.id}`} className="block">

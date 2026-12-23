@@ -121,7 +121,7 @@ export default function Materias() {
       </div>
 
       {materias === null ? (
-        <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="mt-8 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {[1, 2, 3].map((i) => (
             <Skeleton key={i} className="h-28" />
           ))}
@@ -145,7 +145,7 @@ export default function Materias() {
           </div>
         </div>
       ) : (
-        <motion.div layout className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        <motion.div layout className="mt-8 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
           <AnimatePresence initial={false}>
             {materias.map((m, i) => (
               <motion.div
@@ -156,7 +156,7 @@ export default function Materias() {
                 exit={{ opacity: 0, scale: 0.95 }}
                 whileHover={{ y: -3 }}
                 onClick={() => navegar(`/notas?materia=${m.id}`)}
-                className="sombra group relative cursor-pointer overflow-hidden rounded-2xl border border-line bg-card p-5"
+                className="sombra group relative cursor-pointer overflow-hidden rounded-2xl border border-line bg-card p-5 transition-colors hover:border-primary/40"
               >
                 <div className="absolute inset-x-0 top-0 h-1.5" style={{ backgroundColor: m.cor }} />
                 <div className="flex items-start justify-between">

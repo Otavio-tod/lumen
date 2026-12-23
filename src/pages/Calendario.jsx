@@ -239,7 +239,7 @@ export default function Calendario() {
                 </div>
               </div>
             ) : (
-              <div className="grid gap-2 md:grid-cols-7">
+              <div className="grid grid-cols-1 gap-2 md:grid-cols-7">
                 {dias.map((dia) => (
                   <div
                     key={dia}

@@ -369,7 +369,7 @@ function Cartao({ titulo, Icone, cor, link, children }) {
     <motion.div
       variants={entrada}
       whileHover={{ y: -3 }}
-      className={`cartao-cor sombra rounded-2xl border border-line p-5 ${cor.split(' ')[0]}-tom`}
+      className={`cartao-cor sombra rounded-2xl border border-line p-5 transition-colors hover:border-primary/40 ${cor.split(' ')[0]}-tom`}
     >
       <div className="mb-4 flex items-center gap-3">
         <div className={`flex h-9 w-9 items-center justify-center rounded-xl ${cor}`}>
