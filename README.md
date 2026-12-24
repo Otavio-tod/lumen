@@ -22,6 +22,14 @@ Tudo o que foi alterado no projeto está em [MUDANCAS.md](MUDANCAS.md), com a ma
 - Envio de arquivos
 - Escolha de tema
 
+## Telas
+
+Prints com dados de exemplo.
+
+![Tela Hoje](prints/hoje.png)
+![Notas](prints/notas.png)
+![Calendário](prints/calendario.png)
+
 ## Tecnologias
 
 - **React** e **Vite**: interface

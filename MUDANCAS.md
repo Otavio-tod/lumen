@@ -19,6 +19,15 @@ Formato de cada entrada:
 
 ---
 
+## 2026-12-23 — prints do app no README
+
+- O que mudou: o README ganhou a seção "Telas" com 3 prints (Hoje, Notas e Calendário).
+- Arquivos alterados: `README.md`, `MUDANCAS.md`, `prints/` (3 imagens novas).
+- Por que mudou: para quem abre o GitHub ver o app sem precisar de login.
+- Como testar: abrir a página do repositório e rolar até "Telas".
+- Cuidados: os dados dos prints são inventados.
+- Conferido: os 3 prints foram abertos um por um; o app rodou localmente com respostas simuladas, sem acessar o Supabase real. Nenhum código do app mudou.
+
 ## 2026-12-23 — Extras: sombra do carrossel, check de concluir maior e busca mais segura
 
 - **O que mudou:**
